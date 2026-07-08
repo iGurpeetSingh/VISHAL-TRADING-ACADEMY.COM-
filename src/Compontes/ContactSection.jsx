@@ -1,7 +1,55 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './ContactSection.css';
+import emailjs from '@emailjs/browser';
+import { serviceId, templateId, publicKey } from '../emailjs-config';
 
 const ContactSection = () => {
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: ''
+  });
+  const [status, setStatus] = useState('');
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const validateForm = () => {
+    if (!formData.fullName.trim()) {
+      setStatus('error');
+      return false;
+    }
+    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) {
+      setStatus('error');
+      return false;
+    }
+    if (!formData.phone.trim() || formData.phone.length < 10) {
+      setStatus('error');
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      setStatus('error');
+      return;
+    }
+
+    // Primary: Open WhatsApp with form data
+    const message = `New Registration%0A%0AName: ${formData.fullName}%0AEmail: ${formData.email}%0APhone: ${formData.phone}%0ATime: ${new Date().toLocaleString()}`;
+    window.open(`https://wa.me/9828259167?text=${message}`, '_blank');
+    
+    setStatus('success');
+    setFormData({ fullName: '', email: '', phone: '' });
+  };
+
   return (
     <section className="vta-contact" id="contact">
       <div className="vta-container">
@@ -46,46 +94,60 @@ const ContactSection = () => {
                 <p>vishaltradingacademy@gmail.com</p>
               </div>
             </div>
-            <div className="vta-contact-item">
-              <div className="vta-contact-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
-                </svg>
-              </div>
-              <div>
-                <h4>Instagram</h4>
-                <p>@vishaltradingacademy02</p>
-              </div>
-            </div>
-            <div className="vta-contact-item">
-              <div className="vta-contact-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"/>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-              </div>
-              <div>
-                <h4>Telegram</h4>
-                <p>@VishalTradelive</p>
-              </div>
-            </div>
           </div>
 
-          <form className="vta-contact-form" onSubmit={(e) => e.preventDefault()}>
-            <input type="text" placeholder="Your Name" required />
-            <input type="tel" placeholder="Your Phone Number" required />
-            <input type="email" placeholder="Your Email" required />
-            <select required>
-              <option value="">Select Course Interest</option>
-              <option value="forex">Forex Trading</option>
-              <option value="crypto">Crypto Trading</option>
-              <option value="gold">Gold (XAUUSD) Trading</option>
-              <option value="complete">Complete 65-Day Program</option>
-            </select>
-            <textarea placeholder="Your Message (Optional)" rows="5"></textarea>
-            <button type="submit" className="vta-btn-primary">Send Message</button>
+          <form className="vta-contact-form" onSubmit={handleSubmit}>
+            <div className="vta-form-group">
+              <input
+                type="text"
+                name="fullName"
+                placeholder="Full Name *"
+                value={formData.fullName}
+                onChange={handleChange}
+                required
+                className="vta-form-input"
+              />
+            </div>
+
+            <div className="vta-form-group">
+              <input
+                type="email"
+                name="email"
+                placeholder="Email Address *"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                className="vta-form-input"
+              />
+            </div>
+
+            <div className="vta-form-group">
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Phone Number *"
+                value={formData.phone}
+                onChange={handleChange}
+                required
+                className="vta-form-input"
+              />
+            </div>
+
+            {status === 'success' && (
+              <div className="vta-message vta-message-success">
+                Thank you! Your registration has been submitted successfully.
+              </div>
+            )}
+
+            {status === 'error' && (
+              <div className="vta-message vta-message-error">
+                Something went wrong. Please try again.
+              </div>
+            )}
+
+            <button type="submit" className="vta-btn-submit">
+              Join Now
+            </button>
           </form>
         </div>
       </div>
