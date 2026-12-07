@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/register", "destination": "/" },
+    { "source": "/register/", "destination": "/" },
+    { "source": "/about", "destination": "/" },
+    { "source": "/about/", "destination": "/" },
+    { "source": "/contact", "destination": "/" },
+    { "source": "/contact/", "destination": "/" }
+  ]
+}
