@@ -24,7 +24,7 @@ const AboutAcademy = () => {
               Our mission is to help beginners become confident, disciplined, and knowledgeable traders by teaching real market concepts with practical chart analysis.
             </p>
             <p className="vta-about-text">
-              Our complete <strong>65-Day Basic to Advanced Trading Program</strong> is designed to build a strong foundation and guide students step-by-step toward professional trading.
+              Our complete <strong>35-Day Basic to Advanced Trading Program</strong> is designed to build a strong foundation and guide students step-by-step toward professional trading.
             </p>
             <p className="vta-about-text">
               Whether you are a complete beginner or already have trading experience, this course will help you understand how financial markets actually work.
