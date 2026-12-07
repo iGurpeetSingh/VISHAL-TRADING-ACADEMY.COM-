@@ -60,7 +60,7 @@ const CourseCurriculum = () => {
     <section className="vta-curriculum" id="curriculum">
       <div className="vta-container">
         <div className="vta-section-header">
-          <h2 className="vta-section-title">65-Day Course Curriculum</h2>
+          <h2 className="vta-section-title">35-Day Course Curriculum</h2>
           <p className="vta-section-subtitle">7 Comprehensive Modules | From Foundation to Professional Trading</p>
         </div>
 
