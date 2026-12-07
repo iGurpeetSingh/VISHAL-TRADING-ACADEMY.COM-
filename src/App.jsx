@@ -6,6 +6,7 @@ import WelcomePopup from './Compontes/WelcomePopup'
 import Home from './pages/Home'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import Registration from './pages/Registration'
 import './index.css'
 
 function App() {
@@ -20,10 +21,7 @@ function App() {
   }, [])
 
   const handleEnrollClick = () => {
-    const element = document.getElementById('enroll')
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
+    window.location.assign('/register')
   }
 
   return (
@@ -39,6 +37,7 @@ function App() {
           <Route path="/" element={<Home onEnrollClick={handleEnrollClick} />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/register" element={<Registration />} />
         </Routes>
         <Footer />
       </div>

@@ -22,14 +22,14 @@ const PricingSection = ({ onEnrollClick }) => {
 
           <div className="vta-price-special">
             <div className="vta-special-label">Special Offer</div>
-            <div className="vta-special-amount">₹9,999</div>
+            <div className="vta-special-amount">₹6,499</div>
             <div className="vta-special-sub">Only</div>
           </div>
 
           <div className="vta-pricing-features">
             <h3>What's Included:</h3>
             <ul>
-              <li>✓ 65 Days Complete Training</li>
+              <li>✓ 35 Days Complete Training</li>
               <li>✓ Beginner to Advanced Level</li>
               <li>✓ Lifetime Course Access</li>
               <li>✓ WhatsApp & Telegram Support</li>
@@ -41,7 +41,7 @@ const PricingSection = ({ onEnrollClick }) => {
           </div>
 
           <button className="vta-btn-primary vta-btn-pricing" onClick={onEnrollClick}>
-            Enroll Now
+            Register
             <span className="vta-btn-arrow">→</span>
           </button>
 
