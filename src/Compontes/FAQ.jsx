@@ -9,7 +9,7 @@ const FAQ = () => {
   };
 
   const faqs = [
-    { question: 'Do I need prior trading experience?', answer: 'Not at all! Vishal Trading Academy\'s 65-Day course is designed for complete beginners. We start from the very basics and gradually build up to advanced concepts.' },
+    { question: 'Do I need prior trading experience?', answer: 'Not at all! Vishal Trading Academy\'s 35-Day course is designed for complete beginners. We start from the very basics and gradually build up to advanced concepts.' },
     { question: 'What markets will I learn to trade?', answer: 'You will learn Forex, Crypto, and Gold (XAUUSD) markets comprehensively. We also cover Bitcoin & BTC Dominance analysis for holistic market understanding.' },
     { question: 'Will I get community support?', answer: 'Absolutely! You\'ll get access to both WhatsApp and Telegram communities for daily market updates, doubt clearing, and peer support.' },
     { question: 'Will I receive a certificate?', answer: 'Yes! Upon completion of the 65-day program, you\'ll receive a Certificate of Completion that you can add to your professional portfolio.' },
