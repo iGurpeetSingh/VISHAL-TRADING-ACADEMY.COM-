@@ -28,7 +28,7 @@ function ThankYou() {
   return (
     <main className="vta-r-shell">
       <section className="vta-r-success">
-        <span className="vta-r-check" aria-hidden="true">✓</span>
+        <span className="vta-r-check-icon" aria-hidden="true">✓</span>
         <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
         <h1>Thank You for Your Registration!</h1>
         <p>Your registration has been submitted successfully. Our team will contact you after registration.</p>
