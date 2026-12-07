@@ -30,13 +30,7 @@ const Navbar = ({ onEnrollClick, scrolled }) => {
           <li><Link to="/" className="vta-nav-link" onClick={handleLinkClick}>Home</Link></li>
           <li><Link to="/about" className="vta-nav-link" onClick={handleLinkClick}>About</Link></li>
           <li><Link to="/contact" className="vta-nav-link" onClick={handleLinkClick}>Contact</Link></li>
-          
-          {/* Mobile Only CTA Button */}
-          <li className="vta-mobile-cta">
-            <button className="vta-btn-nav" onClick={() => { onEnrollClick(); handleLinkClick(); }}>
-              Enroll Now
-            </button>
-          </li>
+          <li><Link to="/register" className="vta-nav-link vta-register-menu" onClick={handleLinkClick}>Register</Link></li>
         </ul>
 
      
