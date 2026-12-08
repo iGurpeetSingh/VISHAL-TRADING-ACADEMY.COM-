@@ -655,13 +655,22 @@ function OwnerDashboard({ owner, onLogout }) {
                       <div><p className="text-slate-600">First Academy</p><p className="mt-1 text-slate-300">{record.firstAcademy || "—"}</p></div>
                       <div><p className="text-slate-600">Previous trading experience</p><p className="mt-1 text-slate-300">{record.previousTradingExperience || "—"}</p></div>
                       <div><p className="text-slate-600">Course</p><p className="mt-1 text-slate-300">{record.course || "—"}</p></div>
-                      <div><p className="text-slate-600">Payment method</p><p className="mt-1 text-slate-300">{record.paymentMethod || "—"}</p></div>
-                      <div><p className="text-slate-600">Payment amount</p><p className="mt-1 font-bold text-white">₹{Number(record.paymentAmount || 0).toLocaleString("en-IN")}</p></div>
-                      <div><p className="text-slate-600">Course fee</p><p className="mt-1 text-slate-300">₹{Number(record.courseFee || 6499).toLocaleString("en-IN")}</p></div>
-                      <div><p className="text-slate-600">Remaining balance</p><p className="mt-1 text-slate-300">₹{Number(record.remainingBalance || 0).toLocaleString("en-IN")}</p></div>
-                      <div><p className="text-slate-600">Payment review</p><p className="mt-1 break-words text-amber-200">{record.paymentVerification === "pending_review" ? "Pending verification" : record.paymentVerification || "Not verified"}</p></div>
-                      <div><p className="text-slate-600">Rejected proof attempts</p><p className="mt-1 text-slate-300">{Number(record.paymentRejectedCount || 0)} / 10</p></div>
-                      <div><p className="text-slate-600">Payment status</p><p className="mt-1 break-words text-slate-300">{record.paymentStatus || "—"}</p></div>
+                      {record.registrationMode === "details_only_test" ? (
+                        <>
+                          <div><p className="text-slate-600">Review type</p><p className="mt-1 text-slate-300">Details-only test request · No payment collected</p></div>
+                          <div><p className="text-slate-600">Registration decision</p><p className="mt-1 break-words text-amber-200">{record.paymentVerification === "pending_review" ? "Awaiting Owner decision" : record.paymentVerification === "verified" ? "Accepted — account verified" : "Rejected"}</p></div>
+                        </>
+                      ) : (
+                        <>
+                          <div><p className="text-slate-600">Payment method</p><p className="mt-1 text-slate-300">{record.paymentMethod || "—"}</p></div>
+                          <div><p className="text-slate-600">Payment amount</p><p className="mt-1 font-bold text-white">₹{Number(record.paymentAmount || 0).toLocaleString("en-IN")}</p></div>
+                          <div><p className="text-slate-600">Course fee</p><p className="mt-1 text-slate-300">₹{Number(record.courseFee || 6499).toLocaleString("en-IN")}</p></div>
+                          <div><p className="text-slate-600">Remaining balance</p><p className="mt-1 text-slate-300">₹{Number(record.remainingBalance || 0).toLocaleString("en-IN")}</p></div>
+                          <div><p className="text-slate-600">Payment review</p><p className="mt-1 break-words text-amber-200">{record.paymentVerification === "pending_review" ? "Pending verification" : record.paymentVerification || "Not verified"}</p></div>
+                          <div><p className="text-slate-600">Rejected proof attempts</p><p className="mt-1 text-slate-300">{Number(record.paymentRejectedCount || 0)} / 10</p></div>
+                          <div><p className="text-slate-600">Payment status</p><p className="mt-1 break-words text-slate-300">{record.paymentStatus || "—"}</p></div>
+                        </>
+                      )}
                       <div><p className="text-slate-600">Disclaimer agreed</p><p className="mt-1 text-slate-300">{record.disclaimerAgreed ? "Yes" : "No"}</p></div>
                       <div><p className="text-slate-600">Educational purpose agreed</p><p className="mt-1 text-slate-300">{record.educationalPurposeAgreed ? "Yes" : "No"}</p></div>
                       <div><p className="text-slate-600">Information consent</p><p className="mt-1 text-slate-300">{record.privacyConsent ? "Yes" : "No"}</p></div>
@@ -670,13 +679,13 @@ function OwnerDashboard({ owner, onLogout }) {
                     <div className="mt-4 border-t border-white/[0.07] pt-3">
                       <p className="text-[9px] font-bold uppercase tracking-[.13em] text-slate-600">Course includes</p>
                       <p className="mt-2 text-[10px] leading-5 text-slate-400">{(record.courseIncludes || []).join(" · ")}</p>
-                      <p className="mt-3 text-[9px] text-amber-200/80">Screenshot upload is not proof of successful payment. Verify it against the UPI / bank transaction before marking it paid.</p>
+                      <p className="mt-3 text-[9px] text-amber-200/80">{record.registrationMode === "details_only_test" ? "Temporary details-only test request: no payment has been taken or verified." : "Screenshot upload is not proof of successful payment. Verify it against the UPI / bank transaction before marking it paid."}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {record.paymentProofUploaded && <button type="button" onClick={() => window.open("/api/owner/academy-payment-proof?id=" + encodeURIComponent(record.id), "_blank", "noopener,noreferrer")} className="inline-flex min-h-9 items-center rounded-lg border border-mint/25 bg-mint/10 px-3 text-[10px] font-bold text-mint transition hover:bg-mint/15">View payment screenshot</button>}
                         {record.profilePhotoUploaded && <button type="button" onClick={() => window.open("/api/owner/academy-payment-proof?id=" + encodeURIComponent(record.id) + "&type=profile", "_blank", "noopener,noreferrer")} className="inline-flex min-h-9 items-center rounded-lg border border-sky-300/25 bg-sky-300/10 px-3 text-[10px] font-bold text-sky-200 transition hover:bg-sky-300/15">View profile photo</button>}
                         {record.paymentVerification === "pending_review" && <>
-                          <button type="button" disabled={Boolean(paymentAction)} onClick={() => reviewPayment(record.id, "verified")} className="inline-flex min-h-9 items-center rounded-lg border border-emerald-400/25 bg-emerald-400/10 px-3 text-[10px] font-bold text-emerald-200 transition hover:bg-emerald-400/15 disabled:opacity-50">{paymentAction === record.id + ":verified" ? "Saving..." : "Mark as verified"}</button>
-                          <button type="button" disabled={Boolean(paymentAction)} onClick={() => reviewPayment(record.id, "rejected")} className="inline-flex min-h-9 items-center rounded-lg border border-rose-400/25 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200 transition hover:bg-rose-400/15 disabled:opacity-50">{paymentAction === record.id + ":rejected" ? "Saving..." : "Reject proof"}</button>
+                          <button type="button" disabled={Boolean(paymentAction)} onClick={() => reviewPayment(record.id, "verified")} className="inline-flex min-h-9 items-center rounded-lg border border-emerald-400/25 bg-emerald-400/10 px-3 text-[10px] font-bold text-emerald-200 transition hover:bg-emerald-400/15 disabled:opacity-50">{paymentAction === record.id + ":verified" ? "Saving..." : record.registrationMode === "details_only_test" ? "Accept" : "Mark as verified"}</button>
+                          <button type="button" disabled={Boolean(paymentAction)} onClick={() => reviewPayment(record.id, "rejected")} className="inline-flex min-h-9 items-center rounded-lg border border-rose-400/25 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200 transition hover:bg-rose-400/15 disabled:opacity-50">{paymentAction === record.id + ":rejected" ? "Saving..." : record.registrationMode === "details_only_test" ? "Reject" : "Reject proof"}</button>
                         </>}
                       </div>
                       {paymentActionError && paymentActionErrorId === record.id && <p role="alert" className="mt-2 text-[10px] text-rose-200">{paymentActionError}</p>}
