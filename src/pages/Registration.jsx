@@ -8,7 +8,6 @@ const STATUS_API_URL = API_URL;
 const COURSE = '35 Days Trading Course – Basic to Advanced';
 const COURSE_FEE = 6499;
 const MINIMUM_PAYMENT = 1000;
-const DETAILS_ONLY_TEST_MODE = import.meta.env.VITE_ACADEMY_DETAILS_ONLY_TEST_MODE === 'true';
 const MODULES = [
   'Trading Basic Concepts', 'Chart Reading & Analysis', 'SMC & Price Action',
   'Risk Management', 'Crypto Trading Basics', 'Forex Trading Guide',
@@ -368,19 +367,17 @@ export default function Registration() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const amount = Number(form.get('paymentAmount'));
-    if (!DETAILS_ONLY_TEST_MODE) {
-      if (!Number.isSafeInteger(amount) || amount < MINIMUM_PAYMENT) {
-        setError('Minimum payment is ₹1,000. Please enter ₹1,000 or more.');
-        return;
-      }
-      if (paymentMethod !== 'QR Code Payment') {
-        setError('Please select QR Code Payment.');
-        return;
-      }
-      if (!paymentProof) {
-        setError('Please upload your payment screenshot before submitting.');
-        return;
-      }
+    if (!Number.isSafeInteger(amount) || amount < MINIMUM_PAYMENT) {
+      setError('Minimum payment is ₹1,000. Please enter ₹1,000 or more.');
+      return;
+    }
+    if (paymentMethod !== 'QR Code Payment') {
+      setError('Please select QR Code Payment.');
+      return;
+    }
+    if (!paymentProof) {
+      setError('Please upload your payment screenshot before submitting.');
+      return;
     }
     if (!profilePhoto) {
       setError('Please upload your clear face / half-portrait profile photo.');
@@ -403,9 +400,9 @@ export default function Registration() {
       disclaimerAgreed: form.get('disclaimerAgreed') === 'on',
       course: COURSE,
       educationalPurposeAgreed: form.get('educationalPurposeAgreed') === 'on',
-      ...(DETAILS_ONLY_TEST_MODE
-        ? { registrationMode: 'details_only_test', paymentMethod: '', paymentAmount: 0, paymentProof: '' }
-        : { paymentMethod, paymentAmount: amount, paymentProof }),
+      paymentMethod,
+      paymentAmount: amount,
+      paymentProof,
       profilePhoto,
       privacyConsent: form.get('privacyConsent') === 'on',
     };
@@ -443,7 +440,7 @@ export default function Registration() {
       sessionStorage.removeItem('vta_registration_request_id');
       setSubmission(nextSubmission);
       setReviewStatus(result.paymentVerification || 'pending_review');
-      const mode = result.registrationMode || (DETAILS_ONLY_TEST_MODE ? 'details_only_test' : 'payment');
+      const mode = result.registrationMode || 'payment';
       setRegistrationMode(mode);
       sessionStorage.setItem('vta_registration_mode', mode);
       setClock(Date.now());
@@ -543,7 +540,6 @@ export default function Registration() {
           <label className="vta-r-check"><input type="checkbox" name="educationalPurposeAgreed" required /><span>Yes, I Agree <em>*</em></span></label>
         </section>
 
-        {!DETAILS_ONLY_TEST_MODE && (
         <section className="vta-r-section">
           <div className="vta-r-section-heading"><span>05</span><div><h2>Payment Details</h2><p>Pay ₹1,000 or more. You can pay the remaining course fee later.</p></div></div>
           <div className="vta-r-fee-summary">
@@ -577,16 +573,15 @@ export default function Registration() {
           </div>
           <p className="vta-r-payment-note">Your screenshot will be sent to the Owner for manual verification. Payment is not confirmed until the Owner approves it.</p>
         </section>
-        )}
 
         <section className="vta-r-section">
-          <div className="vta-r-section-heading"><span>{DETAILS_ONLY_TEST_MODE ? '05' : '06'}</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
+          <div className="vta-r-section-heading"><span>06</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
           <label className="vta-r-check"><input type="checkbox" name="privacyConsent" required /><span>I agree that Vishal Trading Academy may use the information provided above to process this registration and contact me about this course. <em>*</em></span></label>
           {error && <p className="vta-r-error" role="alert">{error}</p>}
-          <button className="vta-r-submit" type="submit" disabled={busy || photoProcessing || !profilePhoto || (!DETAILS_ONLY_TEST_MODE && (proofProcessing || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT) || !paymentProof))}>
-            {busy ? 'Submitting Registration…' : (!DETAILS_ONLY_TEST_MODE && proofProcessing) || photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
+          <button className="vta-r-submit" type="submit" disabled={busy || proofProcessing || photoProcessing || !profilePhoto || !paymentProof || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT)}>
+            {busy ? 'Submitting Registration…' : proofProcessing || photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
           </button>
-          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>{DETAILS_ONLY_TEST_MODE ? 'During this temporary test, payment is not collected. The Owner will review your registration details.' : 'After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.'}</small></footer>
+          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>'After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.'</small></footer>
         </section>
       </form>
     </main>
