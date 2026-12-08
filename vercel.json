@@ -1,10 +1,60 @@
 {
   "rewrites": [
-    { "source": "/register", "destination": "/" },
-    { "source": "/register/", "destination": "/" },
-    { "source": "/about", "destination": "/" },
-    { "source": "/about/", "destination": "/" },
-    { "source": "/contact", "destination": "/" },
-    { "source": "/contact/", "destination": "/" }
+    {
+      "source": "/api/academy/registrations",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/academy/registrations"
+    },
+    {
+      "source": "/api/auth/login",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/auth/login"
+    },
+    {
+      "source": "/api/auth/logout",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/auth/logout"
+    },
+    {
+      "source": "/api/auth/me",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/auth/me"
+    },
+    {
+      "source": "/api/owner/bootstrap",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/owner/bootstrap"
+    },
+    {
+      "source": "/api/owner/users",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/owner/users"
+    },
+    {
+      "source": "/api/owner/academy-payment-proof",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/owner/academy-payment-proof"
+    },
+    {
+      "source": "/api/owner/academy-payment-review",
+      "destination": "https://crypto-trading-alpha.vercel.app/api/owner/academy-payment-review"
+    },
+    {
+      "source": "/register",
+      "destination": "/"
+    },
+    {
+      "source": "/register/",
+      "destination": "/"
+    },
+    {
+      "source": "/about",
+      "destination": "/"
+    },
+    {
+      "source": "/about/",
+      "destination": "/"
+    },
+    {
+      "source": "/contact",
+      "destination": "/"
+    },
+    {
+      "source": "/contact/",
+      "destination": "/"
+    }
   ]
 }
