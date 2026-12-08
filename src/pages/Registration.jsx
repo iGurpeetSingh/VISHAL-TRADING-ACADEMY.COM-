@@ -263,7 +263,7 @@ export default function Registration() {
         else controls[0].value = value;
       }
       setPaymentAmount(saved.paymentAmount || '');
-      setPaymentMethod(saved.paymentMethod || '');
+      setPaymentMethod('');
     } catch {
       sessionStorage.removeItem('vta_registration_form_draft');
     }
@@ -274,7 +274,7 @@ export default function Registration() {
     const formData = new FormData(formRef.current);
     const draft = {};
     formData.forEach((value, key) => {
-      if (typeof value === 'string') draft[key] = value;
+      if (typeof value === 'string' && key !== 'paymentMethod') draft[key] = value;
     });
     sessionStorage.setItem('vta_registration_form_draft', JSON.stringify(draft));
   };
