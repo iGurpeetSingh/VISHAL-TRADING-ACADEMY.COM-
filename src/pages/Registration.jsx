@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Registration.css';
 
 const API_URL = 'https://crypto-trading-alpha.vercel.app/api/academy/registrations';
+const STATUS_API_URL = 'https://crypto-trading-alpha.vercel.app/api/academy/registration-status';
 const COURSE = '35 Days Trading Course – Basic to Advanced';
 const COURSE_FEE = 6499;
 const MINIMUM_PAYMENT = 1000;
@@ -81,6 +82,33 @@ async function compressPaymentScreenshot(file) {
   }
 }
 
+async function compressProfilePhoto(file) {
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!file || !allowedTypes.includes(file.type)) throw new Error('Please upload a JPG, PNG or WEBP profile photo.');
+  if (file.size > 12 * 1024 * 1024) throw new Error('Profile photo must be smaller than 12 MB.');
+  const imageUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = imageUrl;
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error('The selected profile photo could not be opened.'));
+    });
+    const scale = Math.min(1, 900 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Profile photo could not be processed in this browser.');
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.78));
+    if (!blob || blob.size > 300 * 1024) throw new Error('Profile photo is too large. Please choose a smaller image.');
+    return readAsDataUrl(blob);
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+  }
+}
+
 function ThankYou() {
   return (
     <main className="vta-r-shell">
@@ -88,16 +116,80 @@ function ThankYou() {
         <span className="vta-r-check-icon" aria-hidden="true">✓</span>
         <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
         <h1>Thank You for Your Registration!</h1>
-        <p>Your registration and payment screenshot have been received successfully.</p>
-        <div className="vta-r-review-status">
-          <strong>Payment verification is pending</strong>
-          <span>Our team will check the payment in the UPI / bank account and contact you after review.</span>
-        </div>
+        <p>Your payment has been verified by the Academy Owner. Your registration is confirmed.</p>
         <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
         <small>Learn • Trade • Grow</small>
       </section>
     </main>
   );
+}
+
+function PendingPayment({ remainingSeconds }) {
+  const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+  const seconds = String(remainingSeconds % 60).padStart(2, '0');
+  return (
+    <main className="vta-r-shell">
+      <section className="vta-r-success vta-r-pending">
+        <span className="vta-r-pending-icon" aria-hidden="true">…</span>
+        <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
+        <h1>Payment Under Review</h1>
+        <p>Your registration and payment proof have been sent to the Owner for manual verification.</p>
+        <div className="vta-r-review-status">
+          <strong>{remainingSeconds > 0 ? '15-minute review window' : 'Owner review is still pending'}</strong>
+          <span>{remainingSeconds > 0 ? 'Please keep this page open. The Owner will verify the payment against the bank / UPI account.' : 'The 15-minute window has ended. This does not confirm payment; please wait for the Owner decision.'}</span>
+          {remainingSeconds > 0 && <b className="vta-r-countdown">{minutes}:{seconds}</b>}
+        </div>
+        <p className="vta-r-pending-note">Do not submit another payment unless the Owner rejects this request.</p>
+        <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
+        <small>Learn • Trade • Grow</small>
+      </section>
+    </main>
+  );
+}
+
+function RejectedPayment({ rejectedCount, retryLockedSeconds, onRetry }) {
+  const hours = String(Math.floor(retryLockedSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((retryLockedSeconds % 3600) / 60)).padStart(2, '0');
+  const seconds = String(retryLockedSeconds % 60).padStart(2, '0');
+  return (
+    <main className="vta-r-shell">
+      <section className="vta-r-success vta-r-rejected">
+        <span className="vta-r-reject-icon" aria-hidden="true">×</span>
+        <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
+        <h1>Payment Not Verified</h1>
+        <p>The Owner could not confirm this payment. Your registration is not approved.</p>
+        <div className="vta-r-review-status vta-r-rejected-status">
+          <strong>Payment proof rejected</strong>
+          <span>Check your UPI / bank transaction and upload a correct payment receipt before trying again.</span>
+          <span>Rejected submissions: {rejectedCount} / 10</span>
+          {retryLockedSeconds > 0 && <b className="vta-r-lock-countdown">Try again in {hours}:{minutes}:{seconds}</b>}
+        </div>
+        {retryLockedSeconds > 0
+          ? <p className="vta-r-pending-note">10 rejected payment proofs have been recorded. Please try again after the 24-hour security lock expires.</p>
+          : <button className="vta-r-submit" type="button" onClick={onRetry}>Cancel and Try Payment Again <span>→</span></button>}
+        <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
+        <small>Learn • Trade • Grow</small>
+      </section>
+    </main>
+  );
+}
+
+function createStatusToken() {
+  let token = sessionStorage.getItem('vta_registration_status_token');
+  if (!token) {
+    const bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    token = Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
+    sessionStorage.setItem('vta_registration_status_token', token);
+  }
+  return token;
+}
+
+function readSavedSubmission() {
+  const registrationId = sessionStorage.getItem('vta_registration_id');
+  const statusToken = sessionStorage.getItem('vta_registration_status_token');
+  const submittedAt = Number(sessionStorage.getItem('vta_registration_submitted_at') || 0);
+  return registrationId && statusToken ? { registrationId, statusToken, submittedAt } : null;
 }
 
 function createRequestId() {
@@ -110,15 +202,80 @@ function createRequestId() {
 }
 
 export default function Registration() {
-  const [submitted, setSubmitted] = useState(() => sessionStorage.getItem('vta_registration_complete') === 'true');
+  const [submission, setSubmission] = useState(readSavedSubmission);
+  const [reviewStatus, setReviewStatus] = useState(() => sessionStorage.getItem('vta_registration_status') || 'pending_review');
+  const [retryLockedSeconds, setRetryLockedSeconds] = useState(0);
+  const [clock, setClock] = useState(Date.now());
   const [busy, setBusy] = useState(false);
   const [proofProcessing, setProofProcessing] = useState(false);
+  const [photoProcessing, setPhotoProcessing] = useState(false);
   const [error, setError] = useState('');
   const [paymentAmount, setPaymentAmount] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [paymentProof, setPaymentProof] = useState('');
   const [proofFileName, setProofFileName] = useState('');
+  const [profilePhoto, setProfilePhoto] = useState('');
+  const [profilePhotoName, setProfilePhotoName] = useState('');
+  const formRef = useRef(null);
 
   const remainingBalance = Math.max(0, COURSE_FEE - (Number(paymentAmount) || 0));
+  const reviewDeadline = submission?.submittedAt ? submission.submittedAt + 15 * 60 * 1000 : 0;
+  const reviewSeconds = Math.max(0, Math.ceil((reviewDeadline - clock) / 1000));
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!submission) return undefined;
+    let active = true;
+    const checkStatus = async () => {
+      try {
+        const url = STATUS_API_URL + '?id=' + encodeURIComponent(submission.registrationId) + '&token=' + encodeURIComponent(submission.statusToken);
+        const response = await fetch(url, { method: 'GET', credentials: 'omit', cache: 'no-store' });
+        const result = await response.json().catch(() => ({}));
+        if (!active || !response.ok || !result.success) return;
+        const status = result.paymentVerification || 'pending_review';
+        setReviewStatus(status);
+        sessionStorage.setItem('vta_registration_status', status);
+        setRetryLockedSeconds(Number(result.retryLockedSeconds || 0));
+      } catch {
+        // Keep showing the last known status when the network is temporarily unavailable.
+      }
+    };
+    checkStatus();
+    const poll = window.setInterval(checkStatus, 5000);
+    return () => { active = false; window.clearInterval(poll); };
+  }, [submission]);
+
+  useEffect(() => {
+    if (submission || !formRef.current) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('vta_registration_form_draft') || '{}');
+      for (const [name, value] of Object.entries(saved)) {
+        const controls = Array.from(formRef.current.elements).filter((element) => element.name === name);
+        if (!controls.length) continue;
+        if (controls[0].type === 'radio') controls.forEach((element) => { element.checked = element.value === value; });
+        else if (controls[0].type === 'checkbox') controls[0].checked = value === 'on';
+        else controls[0].value = value;
+      }
+      setPaymentAmount(saved.paymentAmount || '');
+      setPaymentMethod(saved.paymentMethod || '');
+    } catch {
+      sessionStorage.removeItem('vta_registration_form_draft');
+    }
+  }, [submission]);
+
+  const saveDraft = () => {
+    if (!formRef.current) return;
+    const formData = new FormData(formRef.current);
+    const draft = {};
+    formData.forEach((value, key) => {
+      if (typeof value === 'string') draft[key] = value;
+    });
+    sessionStorage.setItem('vta_registration_form_draft', JSON.stringify(draft));
+  };
 
   const handleProofChange = async (event) => {
     const file = event.target.files?.[0];
@@ -126,7 +283,6 @@ export default function Registration() {
     setProofFileName('');
     setError('');
     if (!file) return;
-
     setProofProcessing(true);
     try {
       const compressed = await compressPaymentScreenshot(file);
@@ -140,6 +296,25 @@ export default function Registration() {
     }
   };
 
+  const handleProfilePhotoChange = async (event) => {
+    const file = event.target.files?.[0];
+    setProfilePhoto('');
+    setProfilePhotoName('');
+    setError('');
+    if (!file) return;
+    setPhotoProcessing(true);
+    try {
+      const compressed = await compressProfilePhoto(file);
+      setProfilePhoto(compressed);
+      setProfilePhotoName(file.name);
+    } catch (err) {
+      setError(err.message || 'Unable to process the profile photo.');
+      event.target.value = '';
+    } finally {
+      setPhotoProcessing(false);
+    }
+  };
+
   const removeProof = () => {
     setPaymentProof('');
     setProofFileName('');
@@ -147,17 +322,37 @@ export default function Registration() {
     if (input) input.value = '';
   };
 
+  const retryRegistration = () => {
+    sessionStorage.removeItem('vta_registration_id');
+    sessionStorage.removeItem('vta_registration_status_token');
+    sessionStorage.removeItem('vta_registration_submitted_at');
+    sessionStorage.removeItem('vta_registration_status');
+    sessionStorage.removeItem('vta_registration_request_id');
+    setSubmission(null);
+    setReviewStatus('pending_review');
+    setRetryLockedSeconds(0);
+    setPaymentProof('');
+    setProofFileName('');
+    setProfilePhoto('');
+    setProfilePhotoName('');
+    setError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const submit = async (event) => {
     event.preventDefault();
-    if (sessionStorage.getItem('vta_registration_complete') === 'true') {
-      setSubmitted(true);
-      return;
-    }
-
     const form = new FormData(event.currentTarget);
     const amount = Number(form.get('paymentAmount'));
     if (!Number.isSafeInteger(amount) || amount < MINIMUM_PAYMENT) {
       setError('Minimum payment is ₹1,000. Please enter ₹1,000 or more.');
+      return;
+    }
+    if (paymentMethod !== 'QR Code Payment') {
+      setError('Please select QR Code Payment.');
+      return;
+    }
+    if (!profilePhoto) {
+      setError('Please upload your clear face / half-portrait profile photo.');
       return;
     }
     if (!paymentProof) {
@@ -167,6 +362,7 @@ export default function Registration() {
 
     const payload = {
       requestId: createRequestId(),
+      statusToken: createStatusToken(),
       fullName: String(form.get('fullName') || '').trim(),
       fatherName: String(form.get('fatherName') || '').trim(),
       mobile: String(form.get('mobile') || '').trim(),
@@ -180,12 +376,14 @@ export default function Registration() {
       disclaimerAgreed: form.get('disclaimerAgreed') === 'on',
       course: COURSE,
       educationalPurposeAgreed: form.get('educationalPurposeAgreed') === 'on',
-      paymentMethod: String(form.get('paymentMethod') || ''),
+      paymentMethod,
       paymentAmount: amount,
       paymentProof,
+      profilePhoto,
       privacyConsent: form.get('privacyConsent') === 'on',
     };
 
+    saveDraft();
     setBusy(true);
     setError('');
     try {
@@ -196,10 +394,29 @@ export default function Registration() {
         body: JSON.stringify(payload),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.success) throw new Error(result.error || 'Registration could not be submitted. Please try again.');
-      sessionStorage.setItem('vta_registration_complete', 'true');
+      if (!response.ok || !result.success) {
+        if (response.status === 423 && result.retryAfterSeconds) {
+          const retry = Number(result.retryAfterSeconds);
+          const hours = String(Math.floor(retry / 3600)).padStart(2, '0');
+          const minutes = String(Math.floor((retry % 3600) / 60)).padStart(2, '0');
+          throw new Error('Too many rejected payment proofs. Please try again in ' + hours + ':' + minutes + ' hours.');
+        }
+        throw new Error(result.error || 'Registration could not be submitted. Please try again.');
+      }
+      const submittedAt = result.createdAt ? new Date(result.createdAt).getTime() : Date.now();
+      const nextSubmission = {
+        registrationId: result.registrationId,
+        statusToken: payload.statusToken,
+        submittedAt,
+      };
+      sessionStorage.setItem('vta_registration_id', result.registrationId);
+      sessionStorage.setItem('vta_registration_submitted_at', String(submittedAt));
+      sessionStorage.setItem('vta_registration_status', result.paymentVerification || 'pending_review');
+      sessionStorage.setItem('vta_registration_status_token', payload.statusToken);
       sessionStorage.removeItem('vta_registration_request_id');
-      setSubmitted(true);
+      setSubmission(nextSubmission);
+      setReviewStatus(result.paymentVerification || 'pending_review');
+      setClock(Date.now());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setError(err.message || 'Unable to submit your registration. Please try again.');
@@ -208,7 +425,11 @@ export default function Registration() {
     }
   };
 
-  if (submitted) return <ThankYou />;
+  if (submission && reviewStatus === 'verified') return <ThankYou />;
+  if (submission && reviewStatus === 'rejected') {
+    return <RejectedPayment rejectedCount={retryLockedSeconds > 0 ? 10 : Number(sessionStorage.getItem('vta_payment_rejected_count') || 1)} retryLockedSeconds={retryLockedSeconds} onRetry={retryRegistration} />;
+  }
+  if (submission) return <PendingPayment remainingSeconds={reviewSeconds} />;
 
   return (
     <main className="vta-r-shell">
@@ -221,11 +442,17 @@ export default function Registration() {
         <p className="vta-r-intro">Welcome to Vishal Trading Academy! Please fill in all the required details carefully to complete your registration.</p>
       </header>
 
-      <form className="vta-r-form" onSubmit={submit}>
+      <form ref={formRef} className="vta-r-form" onSubmit={submit} onChange={saveDraft}>
         <section className="vta-r-section">
           <div className="vta-r-section-heading"><span>01</span><div><h2>Personal Details</h2><p>Enter your contact and personal information.</p></div></div>
           <div className="vta-r-grid">
             <Field label="Full Name"><input name="fullName" autoComplete="name" maxLength="100" required placeholder="Enter your full name" /></Field>
+            <div className="vta-r-profile-upload">
+              <div><strong>Profile Photo <em>*</em></strong><p>Select a clear face photo or half-portrait so the Owner can identify your registration.</p></div>
+              <label className="vta-r-upload-button" htmlFor="vta-profile-photo">{photoProcessing ? 'Processing photo…' : profilePhoto ? 'Change profile photo' : 'Select profile photo'}</label>
+              <input id="vta-profile-photo" type="file" accept="image/jpeg,image/png,image/webp" required onChange={handleProfilePhotoChange} />
+              {profilePhoto && <div className="vta-r-profile-preview"><img src={profilePhoto} alt="Profile photo preview" /><span>{profilePhotoName}</span></div>}
+            </div>
             <Field label="Father’s Name"><input name="fatherName" maxLength="100" required placeholder="Enter father’s name" /></Field>
             <Field label="Mobile / WhatsApp Number"><input name="mobile" type="tel" inputMode="tel" autoComplete="tel" maxLength="18" pattern="[+0-9() -]{10,18}" required placeholder="Enter mobile / WhatsApp number" /></Field>
             <Field label="Email Address"><input name="email" type="email" autoComplete="email" maxLength="160" required placeholder="Enter email address" /></Field>
@@ -270,59 +497,38 @@ export default function Registration() {
             <div className="vta-r-balance"><span>Remaining balance</span><strong>{paymentAmount ? '₹' + remainingBalance.toLocaleString('en-IN') : 'Enter payment amount'}</strong></div>
           </div>
           <Field label="Payment Amount (₹)">
-            <input
-              name="paymentAmount"
-              type="number"
-              inputMode="numeric"
-              min={MINIMUM_PAYMENT}
-              step="1"
-              value={paymentAmount}
-              onChange={(event) => setPaymentAmount(event.target.value)}
-              required
-              placeholder="Minimum ₹1,000"
-            />
+            <input name="paymentAmount" type="number" inputMode="numeric" min={MINIMUM_PAYMENT} step="1" value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} required placeholder="Minimum ₹1,000" />
           </Field>
-          {paymentAmount && Number(paymentAmount) < MINIMUM_PAYMENT && (
-            <p className="vta-r-inline-error">Minimum payment is ₹1,000. Amount below ₹1,000 is not accepted.</p>
-          )}
-          {paymentAmount && Number(paymentAmount) > COURSE_FEE && (
-            <p className="vta-r-payment-note">The entered amount is above the course fee. Please confirm the amount before paying.</p>
-          )}
+          {paymentAmount && Number(paymentAmount) < MINIMUM_PAYMENT && <p className="vta-r-inline-error">Minimum payment is ₹1,000. Amount below ₹1,000 is not accepted.</p>}
+          {paymentAmount && Number(paymentAmount) > COURSE_FEE && <p className="vta-r-payment-note">The entered amount is above the course fee. Please confirm the amount before paying.</p>}
 
           <fieldset className="vta-r-options vta-r-payment-method">
             <legend>Payment Method <em>*</em></legend>
-            <label><input type="radio" name="paymentMethod" value="QR Code Payment" required /> QR Code Payment</label>
+            <label><input type="radio" name="paymentMethod" value="QR Code Payment" checked={paymentMethod === 'QR Code Payment'} onChange={(event) => setPaymentMethod(event.target.value)} required /> QR Code Payment</label>
           </fieldset>
-          <div className="vta-r-qr">
+          {paymentMethod === 'QR Code Payment' && <div className="vta-r-qr">
             <strong>Scan to Pay</strong>
             <img className="vta-r-qr-image" src="/academy-payment-qr.png" alt="Vishal Trading Academy UPI payment QR code" />
             <p>Scan this QR code using any UPI app to make your payment.</p>
-          </div>
+          </div>}
 
           <div className="vta-r-upload">
             <div><strong>Upload Payment Screenshot</strong><p>After paying, upload the UPI / bank payment receipt. JPG, PNG or WEBP only.</p></div>
-            <label className="vta-r-upload-button" htmlFor="vta-payment-proof">
-              {proofProcessing ? 'Processing screenshot…' : paymentProof ? 'Replace screenshot' : 'Choose screenshot'}
-            </label>
+            <label className="vta-r-upload-button" htmlFor="vta-payment-proof">{proofProcessing ? 'Processing screenshot…' : paymentProof ? 'Replace screenshot' : 'Choose screenshot'}</label>
             <input id="vta-payment-proof" type="file" accept="image/jpeg,image/png,image/webp" required onChange={handleProofChange} />
-            {paymentProof && (
-              <div className="vta-r-proof-preview">
-                <img src={paymentProof} alt="Payment screenshot preview" />
-                <div><strong>{proofFileName}</strong><span>Screenshot ready to submit</span><button type="button" onClick={removeProof}>Remove screenshot</button></div>
-              </div>
-            )}
+            {paymentProof && <div className="vta-r-proof-preview"><img src={paymentProof} alt="Payment screenshot preview" /><div><strong>{proofFileName}</strong><span>Screenshot ready to submit</span><button type="button" onClick={removeProof}>Remove screenshot</button></div></div>}
           </div>
-          <p className="vta-r-payment-note">Uploading a screenshot does not automatically confirm payment. The Academy team will verify the payment separately before marking it as paid.</p>
+          <p className="vta-r-payment-note">Your screenshot will be sent to the Owner for manual verification. Payment is not confirmed until the Owner approves it.</p>
         </section>
 
         <section className="vta-r-section">
           <div className="vta-r-section-heading"><span>06</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
           <label className="vta-r-check"><input type="checkbox" name="privacyConsent" required /><span>I agree that Vishal Trading Academy may use the information provided above to process this registration and contact me about this course. <em>*</em></span></label>
           {error && <p className="vta-r-error" role="alert">{error}</p>}
-          <button className="vta-r-submit" type="submit" disabled={busy || proofProcessing || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT) || !paymentProof}>
-            {busy ? 'Submitting Registration…' : proofProcessing ? 'Processing Screenshot…' : 'Submit Registration'} <span>→</span>
+          <button className="vta-r-submit" type="submit" disabled={busy || proofProcessing || photoProcessing || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT) || !paymentProof || !profilePhoto}>
+            {busy ? 'Submitting Registration…' : proofProcessing || photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
           </button>
-          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>Thank you for choosing Vishal Trading Academy! Our team will contact you after checking your registration and payment.</small></footer>
+          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.</small></footer>
         </section>
       </form>
     </main>
