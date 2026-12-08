@@ -110,14 +110,14 @@ async function compressProfilePhoto(file) {
   }
 }
 
-function ThankYou() {
+function ThankYou({ detailsOnlyTest }) {
   return (
     <main className="vta-r-shell">
       <section className="vta-r-success">
         <span className="vta-r-check-icon" aria-hidden="true">✓</span>
         <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
         <h1>Thank You for Your Registration!</h1>
-        <p>Your payment has been verified by the Academy Owner. Your registration is confirmed.</p>
+        <p>{detailsOnlyTest ? 'Your registration has been accepted by the Academy Owner. Your account is now verified. Thank you!' : 'Your payment has been verified by the Academy Owner. Your registration is confirmed.'}</p>
         <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
         <small>Learn • Trade • Grow</small>
       </section>
@@ -125,7 +125,7 @@ function ThankYou() {
   );
 }
 
-function PendingPayment({ remainingSeconds }) {
+function PendingPayment({ remainingSeconds, detailsOnlyTest }) {
   const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
   const seconds = String(remainingSeconds % 60).padStart(2, '0');
   return (
@@ -133,14 +133,14 @@ function PendingPayment({ remainingSeconds }) {
       <section className="vta-r-success vta-r-pending">
         <span className="vta-r-pending-icon" aria-hidden="true">…</span>
         <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
-        <h1>Payment Under Review</h1>
-        <p>Your registration and payment proof have been sent to the Owner for manual verification.</p>
+        <h1>{detailsOnlyTest ? 'Registration Under Review' : 'Payment Under Review'}</h1>
+        <p>{detailsOnlyTest ? 'Your registration details have been sent to the Academy Owner for review. You will see the decision here.' : 'Your registration and payment proof have been sent to the Owner for manual verification.'}</p>
         <div className="vta-r-review-status">
-          <strong>{remainingSeconds > 0 ? '15-minute review window' : 'Owner review is still pending'}</strong>
-          <span>{remainingSeconds > 0 ? 'Please keep this page open. The Owner will verify the payment against the bank / UPI account.' : 'The 15-minute window has ended. This does not confirm payment; please wait for the Owner decision.'}</span>
-          {remainingSeconds > 0 && <b className="vta-r-countdown">{minutes}:{seconds}</b>}
+          <strong>{detailsOnlyTest ? 'Waiting for Owner decision' : remainingSeconds > 0 ? '15-minute review window' : 'Owner review is still pending'}</strong>
+          <span>{detailsOnlyTest ? 'The Owner can accept or reject this registration from the Owner dashboard.' : remainingSeconds > 0 ? 'Please keep this page open. The Owner will verify the payment against the bank / UPI account.' : 'The 15-minute window has ended. This does not confirm payment; please wait for the Owner decision.'}</span>
+          {!detailsOnlyTest && remainingSeconds > 0 && <b className="vta-r-countdown">{minutes}:{seconds}</b>}
         </div>
-        <p className="vta-r-pending-note">Do not submit another payment unless the Owner rejects this request.</p>
+        <p className="vta-r-pending-note">{detailsOnlyTest ? 'Your submitted information is saved. Please wait for the review result.' : 'Do not submit another payment unless the Owner rejects this request.'}</p>
         <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
         <small>Learn • Trade • Grow</small>
       </section>
@@ -148,7 +148,7 @@ function PendingPayment({ remainingSeconds }) {
   );
 }
 
-function RejectedPayment({ rejectedCount, retryLockedSeconds, onRetry }) {
+function RejectedPayment({ rejectedCount, retryLockedSeconds, onRetry, detailsOnlyTest }) {
   const hours = String(Math.floor(retryLockedSeconds / 3600)).padStart(2, '0');
   const minutes = String(Math.floor((retryLockedSeconds % 3600) / 60)).padStart(2, '0');
   const seconds = String(retryLockedSeconds % 60).padStart(2, '0');
@@ -157,17 +157,19 @@ function RejectedPayment({ rejectedCount, retryLockedSeconds, onRetry }) {
       <section className="vta-r-success vta-r-rejected">
         <span className="vta-r-reject-icon" aria-hidden="true">×</span>
         <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
-        <h1>Payment Not Verified</h1>
-        <p>The Owner could not confirm this payment. Your registration is not approved.</p>
+        <h1>{detailsOnlyTest ? 'Registration Not Accepted' : 'Payment Not Verified'}</h1>
+        <p>{detailsOnlyTest ? 'The Academy Owner reviewed your details and did not accept this registration.' : 'The Owner could not confirm this payment. Your registration is not approved.'}</p>
         <div className="vta-r-review-status vta-r-rejected-status">
-          <strong>Payment proof rejected</strong>
-          <span>Check your UPI / bank transaction and upload a correct payment receipt before trying again.</span>
-          <span>Rejected submissions: {rejectedCount} / 10</span>
-          {retryLockedSeconds > 0 && <b className="vta-r-lock-countdown">Try again in {hours}:{minutes}:{seconds}</b>}
+          <strong>{detailsOnlyTest ? 'Registration request rejected' : 'Payment proof rejected'}</strong>
+          <span>{detailsOnlyTest ? 'Please check the information you submitted or contact Academy support for clarification.' : 'Check your UPI / bank transaction and upload a correct payment receipt before trying again.'}</span>
+          {!detailsOnlyTest && <span>Rejected submissions: {rejectedCount} / 10</span>}
+          {!detailsOnlyTest && retryLockedSeconds > 0 && <b className="vta-r-lock-countdown">Try again in {hours}:{minutes}:{seconds}</b>}
         </div>
-        {retryLockedSeconds > 0
-          ? <p className="vta-r-pending-note">10 rejected payment proofs have been recorded. Please try again after the 24-hour security lock expires.</p>
-          : <button className="vta-r-submit" type="button" onClick={onRetry}>Cancel and Try Payment Again <span>→</span></button>}
+        {detailsOnlyTest
+          ? <button className="vta-r-submit" type="button" onClick={onRetry}>Edit Registration and Try Again <span>→</span></button>
+          : retryLockedSeconds > 0
+            ? <p className="vta-r-pending-note">10 rejected payment proofs have been recorded. Please try again after the 24-hour security lock expires.</p>
+            : <button className="vta-r-submit" type="button" onClick={onRetry}>Cancel and Try Payment Again <span>→</span></button>}
         <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
         <small>Learn • Trade • Grow</small>
       </section>
@@ -218,6 +220,7 @@ export default function Registration() {
   const [paymentMethod, setPaymentMethod] = useState('');
   const [paymentProof, setPaymentProof] = useState('');
   const [proofFileName, setProofFileName] = useState('');
+  const [registrationMode, setRegistrationMode] = useState(() => sessionStorage.getItem('vta_registration_mode') || 'payment');
   const [profilePhoto, setProfilePhoto] = useState('');
   const [profilePhotoName, setProfilePhotoName] = useState('');
   const formRef = useRef(null);
@@ -241,8 +244,11 @@ export default function Registration() {
         const result = await response.json().catch(() => ({}));
         if (!active || !response.ok || !result.success) return;
         const status = result.paymentVerification || 'pending_review';
+        const mode = result.registrationMode || registrationMode;
         setReviewStatus(status);
+        setRegistrationMode(mode);
         sessionStorage.setItem('vta_registration_status', status);
+        sessionStorage.setItem('vta_registration_mode', mode);
         setRetryLockedSeconds(Number(result.retryLockedSeconds || 0));
         setRejectedCount(Number(result.paymentRejectedCount || 0));
       } catch {
@@ -252,7 +258,7 @@ export default function Registration() {
     checkStatus();
     const poll = window.setInterval(checkStatus, 5000);
     return () => { active = false; window.clearInterval(poll); };
-  }, [submission]);
+  }, [submission, registrationMode]);
 
   useEffect(() => {
     if (submission || !formRef.current) return;
@@ -337,6 +343,7 @@ export default function Registration() {
     sessionStorage.removeItem('vta_registration_status_token');
     sessionStorage.removeItem('vta_registration_submitted_at');
     sessionStorage.removeItem('vta_registration_status');
+    sessionStorage.removeItem('vta_registration_mode');
     sessionStorage.removeItem('vta_registration_request_id');
     try {
       const draft = JSON.parse(sessionStorage.getItem('vta_registration_form_draft') || '{}');
@@ -359,21 +366,8 @@ export default function Registration() {
   const submit = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const amount = Number(form.get('paymentAmount'));
-    if (!Number.isSafeInteger(amount) || amount < MINIMUM_PAYMENT) {
-      setError('Minimum payment is ₹1,000. Please enter ₹1,000 or more.');
-      return;
-    }
-    if (paymentMethod !== 'QR Code Payment') {
-      setError('Please select QR Code Payment.');
-      return;
-    }
     if (!profilePhoto) {
       setError('Please upload your clear face / half-portrait profile photo.');
-      return;
-    }
-    if (!paymentProof) {
-      setError('Please upload your payment screenshot before submitting.');
       return;
     }
 
@@ -393,9 +387,10 @@ export default function Registration() {
       disclaimerAgreed: form.get('disclaimerAgreed') === 'on',
       course: COURSE,
       educationalPurposeAgreed: form.get('educationalPurposeAgreed') === 'on',
-      paymentMethod,
-      paymentAmount: amount,
-      paymentProof,
+      registrationMode: 'details_only_test',
+      paymentMethod: '',
+      paymentAmount: 0,
+      paymentProof: '',
       profilePhoto,
       privacyConsent: form.get('privacyConsent') === 'on',
     };
@@ -433,6 +428,8 @@ export default function Registration() {
       sessionStorage.removeItem('vta_registration_request_id');
       setSubmission(nextSubmission);
       setReviewStatus(result.paymentVerification || 'pending_review');
+      setRegistrationMode(result.registrationMode || 'details_only_test');
+      sessionStorage.setItem('vta_registration_mode', result.registrationMode || 'details_only_test');
       setClock(Date.now());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -442,11 +439,11 @@ export default function Registration() {
     }
   };
 
-  if (submission && reviewStatus === 'verified') return <ThankYou />;
+  if (submission && reviewStatus === 'verified') return <ThankYou detailsOnlyTest={registrationMode === 'details_only_test'} />;
   if (submission && reviewStatus === 'rejected') {
-    return <RejectedPayment rejectedCount={rejectedCount} retryLockedSeconds={retryLockedSeconds} onRetry={retryRegistration} />;
+    return <RejectedPayment rejectedCount={rejectedCount} retryLockedSeconds={retryLockedSeconds} onRetry={retryRegistration} detailsOnlyTest={registrationMode === 'details_only_test'} />;
   }
-  if (submission) return <PendingPayment remainingSeconds={reviewSeconds} />;
+  if (submission) return <PendingPayment remainingSeconds={reviewSeconds} detailsOnlyTest={registrationMode === 'details_only_test'} />;
 
   return (
     <main className="vta-r-shell">
@@ -531,47 +528,13 @@ export default function Registration() {
         </section>
 
         <section className="vta-r-section">
-          <div className="vta-r-section-heading"><span>05</span><div><h2>Payment Details</h2><p>Pay ₹1,000 or more. You can pay the remaining course fee later.</p></div></div>
-          <div className="vta-r-fee-summary">
-            <div><span>Total course fee</span><strong>₹6,499</strong></div>
-            <div><span>Minimum payment</span><strong>₹1,000</strong></div>
-            <div className="vta-r-balance"><span>Remaining balance</span><strong>{paymentAmount ? '₹' + remainingBalance.toLocaleString('en-IN') : 'Enter payment amount'}</strong></div>
-          </div>
-          <Field label="Payment Amount (₹)">
-            <input name="paymentAmount" type="number" inputMode="numeric" min={MINIMUM_PAYMENT} step="1" value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} required placeholder="Minimum ₹1,000" />
-          </Field>
-          {paymentAmount && Number(paymentAmount) < MINIMUM_PAYMENT && <p className="vta-r-inline-error">Minimum payment is ₹1,000. Amount below ₹1,000 is not accepted.</p>}
-          {paymentAmount && Number(paymentAmount) > COURSE_FEE && <p className="vta-r-payment-note">The entered amount is above the course fee. Please confirm the amount before paying.</p>}
-
-          <fieldset className="vta-r-options vta-r-payment-method">
-            <legend>Payment Method <em>*</em></legend>
-            <label><input type="radio" name="paymentMethod" value="QR Code Payment" checked={paymentMethod === 'QR Code Payment'} onChange={(event) => setPaymentMethod(event.target.value)} required /> QR Code Payment</label>
-          </fieldset>
-          {paymentMethod === 'QR Code Payment' && <div className="vta-r-qr">
-            <strong>Scan to Pay</strong>
-            <div className="vta-r-qr-image-frame">
-              <img className="vta-r-qr-image" src="/academy-payment-qr.png" alt="Vishal Trading Academy UPI payment QR code" />
-            </div>
-            <p>Scan this QR code using any UPI app to make your payment.</p>
-          </div>}
-
-          <div className="vta-r-upload">
-            <div><strong>Upload Payment Screenshot</strong><p>After paying, upload the UPI / bank payment receipt. JPG, PNG or WEBP only.</p></div>
-            <label className="vta-r-upload-button" htmlFor="vta-payment-proof">{proofProcessing ? 'Processing screenshot…' : paymentProof ? 'Replace screenshot' : 'Choose screenshot'}</label>
-            <input id="vta-payment-proof" type="file" accept="image/jpeg,image/png,image/webp" required onChange={handleProofChange} />
-            {paymentProof && <div className="vta-r-proof-preview"><img src={paymentProof} alt="Payment screenshot preview" /><div><strong>{proofFileName}</strong><span>Screenshot ready to submit</span><button type="button" onClick={removeProof}>Remove screenshot</button></div></div>}
-          </div>
-          <p className="vta-r-payment-note">Your screenshot will be sent to the Owner for manual verification. Payment is not confirmed until the Owner approves it.</p>
-        </section>
-
-        <section className="vta-r-section">
-          <div className="vta-r-section-heading"><span>06</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
+          <div className="vta-r-section-heading"><span>05</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
           <label className="vta-r-check"><input type="checkbox" name="privacyConsent" required /><span>I agree that Vishal Trading Academy may use the information provided above to process this registration and contact me about this course. <em>*</em></span></label>
           {error && <p className="vta-r-error" role="alert">{error}</p>}
-          <button className="vta-r-submit" type="submit" disabled={busy || proofProcessing || photoProcessing || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT) || !paymentProof || !profilePhoto}>
-            {busy ? 'Submitting Registration…' : proofProcessing || photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
+          <button className="vta-r-submit" type="submit" disabled={busy || photoProcessing || !profilePhoto}>
+            {busy ? 'Submitting Registration…' : photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
           </button>
-          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.</small></footer>
+          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>During this temporary test, payment is not collected. The Owner will review your registration details.</small></footer>
         </section>
       </form>
     </main>
