@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import './Registration.css';
 
 const API_URL = 'https://crypto-trading-alpha.vercel.app/api/academy/registrations';
-const STATUS_API_URL = 'https://crypto-trading-alpha.vercel.app/api/academy/registration-status';
+const STATUS_API_URL = API_URL;
 const COURSE = '35 Days Trading Course – Basic to Advanced';
 const COURSE_FEE = 6499;
 const MINIMUM_PAYMENT = 1000;
@@ -330,6 +330,12 @@ export default function Registration() {
     sessionStorage.removeItem('vta_registration_submitted_at');
     sessionStorage.removeItem('vta_registration_status');
     sessionStorage.removeItem('vta_registration_request_id');
+    try {
+      const draft = JSON.parse(sessionStorage.getItem('vta_registration_form_draft') || '{}');
+      delete draft.paymentMethod;
+      sessionStorage.setItem('vta_registration_form_draft', JSON.stringify(draft));
+    } catch { sessionStorage.removeItem('vta_registration_form_draft'); }
+    setPaymentMethod('');
     setSubmission(null);
     setReviewStatus('pending_review');
     setRetryLockedSeconds(0);
