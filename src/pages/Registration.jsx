@@ -8,6 +8,7 @@ const STATUS_API_URL = API_URL;
 const COURSE = '35 Days Trading Course – Basic to Advanced';
 const COURSE_FEE = 6499;
 const MINIMUM_PAYMENT = 1000;
+const DETAILS_ONLY_TEST_MODE = import.meta.env.VITE_ACADEMY_DETAILS_ONLY_TEST_MODE === 'true';
 const MODULES = [
   'Trading Basic Concepts', 'Chart Reading & Analysis', 'SMC & Price Action',
   'Risk Management', 'Crypto Trading Basics', 'Forex Trading Guide',
@@ -366,6 +367,21 @@ export default function Registration() {
   const submit = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const amount = Number(form.get('paymentAmount'));
+    if (!DETAILS_ONLY_TEST_MODE) {
+      if (!Number.isSafeInteger(amount) || amount < MINIMUM_PAYMENT) {
+        setError('Minimum payment is ₹1,000. Please enter ₹1,000 or more.');
+        return;
+      }
+      if (paymentMethod !== 'QR Code Payment') {
+        setError('Please select QR Code Payment.');
+        return;
+      }
+      if (!paymentProof) {
+        setError('Please upload your payment screenshot before submitting.');
+        return;
+      }
+    }
     if (!profilePhoto) {
       setError('Please upload your clear face / half-portrait profile photo.');
       return;
@@ -387,10 +403,9 @@ export default function Registration() {
       disclaimerAgreed: form.get('disclaimerAgreed') === 'on',
       course: COURSE,
       educationalPurposeAgreed: form.get('educationalPurposeAgreed') === 'on',
-      registrationMode: 'details_only_test',
-      paymentMethod: '',
-      paymentAmount: 0,
-      paymentProof: '',
+      ...(DETAILS_ONLY_TEST_MODE
+        ? { registrationMode: 'details_only_test', paymentMethod: '', paymentAmount: 0, paymentProof: '' }
+        : { paymentMethod, paymentAmount: amount, paymentProof }),
       profilePhoto,
       privacyConsent: form.get('privacyConsent') === 'on',
     };
@@ -428,8 +443,9 @@ export default function Registration() {
       sessionStorage.removeItem('vta_registration_request_id');
       setSubmission(nextSubmission);
       setReviewStatus(result.paymentVerification || 'pending_review');
-      setRegistrationMode(result.registrationMode || 'details_only_test');
-      sessionStorage.setItem('vta_registration_mode', result.registrationMode || 'details_only_test');
+      const mode = result.registrationMode || (DETAILS_ONLY_TEST_MODE ? 'details_only_test' : 'payment');
+      setRegistrationMode(mode);
+      sessionStorage.setItem('vta_registration_mode', mode);
       setClock(Date.now());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -527,14 +543,50 @@ export default function Registration() {
           <label className="vta-r-check"><input type="checkbox" name="educationalPurposeAgreed" required /><span>Yes, I Agree <em>*</em></span></label>
         </section>
 
+        {!DETAILS_ONLY_TEST_MODE && (
         <section className="vta-r-section">
-          <div className="vta-r-section-heading"><span>05</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
+          <div className="vta-r-section-heading"><span>05</span><div><h2>Payment Details</h2><p>Pay ₹1,000 or more. You can pay the remaining course fee later.</p></div></div>
+          <div className="vta-r-fee-summary">
+            <div><span>Total course fee</span><strong>₹6,499</strong></div>
+            <div><span>Minimum payment</span><strong>₹1,000</strong></div>
+            <div className="vta-r-balance"><span>Remaining balance</span><strong>{paymentAmount ? '₹' + remainingBalance.toLocaleString('en-IN') : 'Enter payment amount'}</strong></div>
+          </div>
+          <Field label="Payment Amount (₹)">
+            <input name="paymentAmount" type="number" inputMode="numeric" min={MINIMUM_PAYMENT} step="1" value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} required placeholder="Minimum ₹1,000" />
+          </Field>
+          {paymentAmount && Number(paymentAmount) < MINIMUM_PAYMENT && <p className="vta-r-inline-error">Minimum payment is ₹1,000. Amount below ₹1,000 is not accepted.</p>}
+          {paymentAmount && Number(paymentAmount) > COURSE_FEE && <p className="vta-r-payment-note">The entered amount is above the course fee. Please confirm the amount before paying.</p>}
+
+          <fieldset className="vta-r-options vta-r-payment-method">
+            <legend>Payment Method <em>*</em></legend>
+            <label><input type="radio" name="paymentMethod" value="QR Code Payment" checked={paymentMethod === 'QR Code Payment'} onChange={(event) => setPaymentMethod(event.target.value)} required /> QR Code Payment</label>
+          </fieldset>
+          {paymentMethod === 'QR Code Payment' && <div className="vta-r-qr">
+            <strong>Scan to Pay</strong>
+            <div className="vta-r-qr-image-frame">
+              <img className="vta-r-qr-image" src="/academy-payment-qr.png" alt="Vishal Trading Academy UPI payment QR code" />
+            </div>
+            <p>Scan this QR code using any UPI app to make your payment.</p>
+          </div>}
+
+          <div className="vta-r-upload">
+            <div><strong>Upload Payment Screenshot</strong><p>After paying, upload the UPI / bank payment receipt. JPG, PNG or WEBP only.</p></div>
+            <label className="vta-r-upload-button" htmlFor="vta-payment-proof">{proofProcessing ? 'Processing screenshot…' : paymentProof ? 'Replace screenshot' : 'Choose screenshot'}</label>
+            <input id="vta-payment-proof" type="file" accept="image/jpeg,image/png,image/webp" required onChange={handleProofChange} />
+            {paymentProof && <div className="vta-r-proof-preview"><img src={paymentProof} alt="Payment screenshot preview" /><div><strong>{proofFileName}</strong><span>Screenshot ready to submit</span><button type="button" onClick={removeProof}>Remove screenshot</button></div></div>}
+          </div>
+          <p className="vta-r-payment-note">Your screenshot will be sent to the Owner for manual verification. Payment is not confirmed until the Owner approves it.</p>
+        </section>
+        )}
+
+        <section className="vta-r-section">
+          <div className="vta-r-section-heading"><span>{DETAILS_ONLY_TEST_MODE ? '05' : '06'}</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
           <label className="vta-r-check"><input type="checkbox" name="privacyConsent" required /><span>I agree that Vishal Trading Academy may use the information provided above to process this registration and contact me about this course. <em>*</em></span></label>
           {error && <p className="vta-r-error" role="alert">{error}</p>}
-          <button className="vta-r-submit" type="submit" disabled={busy || photoProcessing || !profilePhoto}>
-            {busy ? 'Submitting Registration…' : photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
+          <button className="vta-r-submit" type="submit" disabled={busy || photoProcessing || !profilePhoto || (!DETAILS_ONLY_TEST_MODE && (proofProcessing || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT) || !paymentProof))}>
+            {busy ? 'Submitting Registration…' : (!DETAILS_ONLY_TEST_MODE && proofProcessing) || photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
           </button>
-          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>During this temporary test, payment is not collected. The Owner will review your registration details.</small></footer>
+          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>{DETAILS_ONLY_TEST_MODE ? 'During this temporary test, payment is not collected. The Owner will review your registration details.' : 'After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.'}</small></footer>
         </section>
       </form>
     </main>
