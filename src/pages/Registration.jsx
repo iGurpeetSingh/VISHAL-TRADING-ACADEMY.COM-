@@ -98,11 +98,9 @@ function ThankYou({ detailsOnlyTest }) {
   );
 }
 
-function PendingPayment({ remainingSeconds, elapsedSeconds, detailsOnlyTest }) {
+function PendingPayment({ remainingSeconds, detailsOnlyTest }) {
   const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
   const seconds = String(remainingSeconds % 60).padStart(2, '0');
-  const elapsedMinutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-  const elapsedRemainder = String(elapsedSeconds % 60).padStart(2, '0');
   return (
     <main className="vta-r-shell">
       <section className="vta-r-success vta-r-pending">
@@ -112,8 +110,8 @@ function PendingPayment({ remainingSeconds, elapsedSeconds, detailsOnlyTest }) {
         <p>{detailsOnlyTest ? 'Your registration details have been sent to the Academy Owner for review. You will see the decision here.' : 'Your registration and payment proof have been sent to the Owner for manual verification.'}</p>
         <div className="vta-r-review-status">
           <strong>{detailsOnlyTest ? 'Waiting for Owner decision' : remainingSeconds > 0 ? '15-minute review window' : 'Owner review is still pending'}</strong>
-          <span>{detailsOnlyTest ? 'The Owner can accept or reject this registration from the Owner dashboard.' : remainingSeconds > 0 ? 'Please keep this page open. The Owner will verify the payment against the bank / UPI account.' : 'The 15-minute review window has passed. Your request is still active and waiting for the Owner decision.'}</span>
-          {!detailsOnlyTest && <b className="vta-r-countdown">{remainingSeconds > 0 ? minutes + ':' + seconds : 'Waiting ' + elapsedMinutes + ':' + elapsedRemainder}</b>}
+          <span>{detailsOnlyTest ? 'The Owner can accept or reject this registration from the Owner dashboard.' : remainingSeconds > 0 ? 'Please keep this page open. The Owner will verify the payment against the bank / UPI account.' : 'The 15-minute review window has ended. Your request is still pending. The timer will stay at zero until the Owner decides.'}</span>
+          {!detailsOnlyTest && <b className="vta-r-countdown">{minutes}:{seconds}</b>}
         </div>
         <p className="vta-r-pending-note">{detailsOnlyTest ? 'Your submitted information is saved. Please wait for the review result.' : 'Do not submit another payment unless the Owner rejects this request.'}</p>
         <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
@@ -423,11 +421,7 @@ export default function Registration() {
   if (submission && reviewStatus === 'rejected') {
     return <RejectedPayment rejectedCount={rejectedCount} retryLockedSeconds={retryLockedSeconds} onRetry={retryRegistration} detailsOnlyTest={registrationMode === 'details_only_test'} />;
   }
-  const elapsedReviewSeconds = submission?.submittedAt
-    ? Math.max(0, Math.floor((clock - submission.submittedAt - 15 * 60 * 1000) / 1000))
-    : 0;
-
-  if (submission) return <PendingPayment remainingSeconds={reviewSeconds} elapsedSeconds={elapsedReviewSeconds} detailsOnlyTest={registrationMode === 'details_only_test'} />;
+  if (submission) return <PendingPayment remainingSeconds={reviewSeconds} detailsOnlyTest={registrationMode === 'details_only_test'} />;
 
   return (
     <main className="vta-r-shell">
