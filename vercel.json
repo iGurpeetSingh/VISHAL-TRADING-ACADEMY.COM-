@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/owner",
+      "destination": "/"
+    },
+    {
+      "source": "/owner/(.*)",
+      "destination": "/"
+    },
+    {
       "source": "/api/academy/registrations",
       "destination": "https://crypto-trading-alpha.vercel.app/api/academy/registrations"
     },
