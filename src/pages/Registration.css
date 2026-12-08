@@ -92,7 +92,7 @@
 /* Registration flow refinements */
 .vta-r-qr{display:flex;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:14px 0 20px;padding:20px 16px;border:1px solid rgba(0,200,150,.25);border-radius:16px;border-style:solid;background:#fff;text-align:center}
 .vta-r-qr strong{margin:0;color:#0b1511;font-size:1rem}
-.vta-r-qr-image{display:block;width:min(100%,340px);height:auto;max-height:none;margin:8px auto;padding:4px;border:0;border-radius:4px;background:#fff;object-fit:contain;image-rendering:pixelated}
+.vta-r-qr-image{display:block;width:min(100%,420px);height:auto;max-height:none;margin:8px auto;padding:0;border:0;border-radius:0;background:#fff;object-fit:contain;image-rendering:auto;image-rendering:crisp-edges}
 .vta-r-qr p{margin:0;color:#3e4b45;font-size:.8rem;line-height:1.55}
 .vta-r-profile-upload{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:1px dashed rgba(0,200,150,.3);border-radius:13px;background:rgba(0,200,150,.035)}
 .vta-r-profile-upload>div:first-child strong{display:block;color:#e7f4ee;font-size:.88rem}
@@ -110,4 +110,4 @@
 .vta-r-rejected-status{border-color:rgba(255,100,100,.3);background:rgba(255,70,70,.06)}
 .vta-r-rejected-status strong{color:#ff9696}
 .vta-r-lock-countdown{display:block;margin-top:7px;color:#ffb0a9;font-size:1.05rem;font-variant-numeric:tabular-nums}
-@media(max-width:640px){.vta-r-profile-upload{grid-column:1/-1}.vta-r-qr-image{width:min(100%,310px)}}
+@media(max-width:640px){.vta-r-profile-upload{grid-column:1/-1}.vta-r-qr-image{width:min(100%,380px)}}
