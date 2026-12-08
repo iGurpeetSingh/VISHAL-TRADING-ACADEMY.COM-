@@ -207,7 +207,11 @@ export default function Registration() {
   useEffect(() => {
     if (!submission) return undefined;
     let active = true;
+    let requestInFlight = false;
+    let poll = null;
     const checkStatus = async () => {
+      if (!active || requestInFlight) return;
+      requestInFlight = true;
       try {
         const url = STATUS_API_URL + '?id=' + encodeURIComponent(submission.registrationId) + '&token=' + encodeURIComponent(submission.statusToken);
         const response = await fetch(url, { method: 'GET', credentials: 'omit', cache: 'no-store' });
@@ -221,13 +225,30 @@ export default function Registration() {
         sessionStorage.setItem('vta_registration_mode', mode);
         setRetryLockedSeconds(Number(result.retryLockedSeconds || 0));
         setRejectedCount(Number(result.paymentRejectedCount || 0));
+
+        // Once the Owner has decided, stop polling and show the saved result immediately.
+        if (status === 'verified' || status === 'rejected') {
+          if (poll !== null) window.clearInterval(poll);
+        }
       } catch {
         // Keep showing the last known status when the network is temporarily unavailable.
+      } finally {
+        requestInFlight = false;
       }
     };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') checkStatus();
+    };
     checkStatus();
-    const poll = window.setInterval(checkStatus, 5000);
-    return () => { active = false; window.clearInterval(poll); };
+    poll = window.setInterval(checkStatus, 2000);
+    window.addEventListener('focus', checkStatus);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      active = false;
+      if (poll !== null) window.clearInterval(poll);
+      window.removeEventListener('focus', checkStatus);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
   }, [submission, registrationMode]);
 
   useEffect(() => {
