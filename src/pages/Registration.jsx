@@ -291,7 +291,6 @@ export default function Registration() {
 
           <fieldset className="vta-r-options vta-r-payment-method">
             <legend>Payment Method <em>*</em></legend>
-            <label><input type="radio" name="paymentMethod" value="UPI Payment" required /> UPI Payment</label>
             <label><input type="radio" name="paymentMethod" value="QR Code Payment" required /> QR Code Payment</label>
           </fieldset>
           <div className="vta-r-qr">
