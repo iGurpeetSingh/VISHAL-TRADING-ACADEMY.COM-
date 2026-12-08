@@ -91,7 +91,7 @@ function ThankYou({ detailsOnlyTest }) {
         <p className="vta-r-kicker">VISHAL TRADING ACADEMY</p>
         <h1>Thank You for Your Registration!</h1>
         <p>{detailsOnlyTest ? 'Your registration has been accepted by the Academy Owner. Your account is now verified. Thank you!' : 'Your payment has been verified by the Academy Owner. Your registration is confirmed.'}</p>
-        <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
+        <a href="https://chat.whatsapp.com/IjX1UAs07DyJzKRc29A0Zq?s=cl&p=i&iam=2" target="_blank" rel="noreferrer">Join WhatsApp Community</a>
         <small>Learn • Trade • Grow</small>
       </section>
     </main>
@@ -114,7 +114,7 @@ function PendingPayment({ remainingSeconds, detailsOnlyTest }) {
           {!detailsOnlyTest && <b className="vta-r-countdown">{minutes}:{seconds}</b>}
         </div>
         <p className="vta-r-pending-note">{detailsOnlyTest ? 'Your submitted information is saved. Please wait for the review result.' : 'Do not submit another payment unless the Owner rejects this request.'}</p>
-        <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
+        <a href="https://chat.whatsapp.com/IjX1UAs07DyJzKRc29A0Zq?s=cl&p=i&iam=2" target="_blank" rel="noreferrer">Join WhatsApp Community</a>
         <small>Learn • Trade • Grow</small>
       </section>
     </main>
@@ -143,7 +143,7 @@ function RejectedPayment({ rejectedCount, retryLockedSeconds, onRetry, detailsOn
           : retryLockedSeconds > 0
             ? <p className="vta-r-pending-note">10 rejected payment proofs have been recorded. Please try again after the 24-hour security lock expires.</p>
             : <button className="vta-r-submit" type="button" onClick={onRetry}>Cancel and Try Payment Again <span>→</span></button>}
-        <a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a>
+        <a href="https://chat.whatsapp.com/IjX1UAs07DyJzKRc29A0Zq?s=cl&p=i&iam=2" target="_blank" rel="noreferrer">Join WhatsApp Community</a>
         <small>Learn • Trade • Grow</small>
       </section>
     </main>
@@ -540,7 +540,7 @@ export default function Registration() {
           <button className="vta-r-submit" type="submit" disabled={busy || proofProcessing || !paymentProof || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT)}>
             {busy ? 'Submitting Registration…' : proofProcessing ? 'Processing Screenshot…' : 'Submit Registration'} <span>→</span>
           </button>
-          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.</small></footer>
+          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://chat.whatsapp.com/IjX1UAs07DyJzKRc29A0Zq?s=cl&p=i&iam=2" target="_blank" rel="noreferrer">Join WhatsApp Community</a><small>After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.</small></footer>
         </section>
       </form>
     </main>
