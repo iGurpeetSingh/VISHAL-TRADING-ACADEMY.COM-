@@ -4,7 +4,7 @@ import './Registration.css';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '../data/indiaLocations.js';
 
 const API_URL = '/api/academy/registrations';
-const STATUS_API_URL = API_URL;
+const STATUS_API_URL = 'https://crypto-trading-alpha.vercel.app/api/academy/registrations';
 const COURSE = '35 Days Trading Course – Basic to Advanced';
 const COURSE_FEE = 6499;
 const MINIMUM_PAYMENT = 1000;
