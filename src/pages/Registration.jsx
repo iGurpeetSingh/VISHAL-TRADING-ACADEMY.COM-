@@ -83,33 +83,6 @@ async function compressPaymentScreenshot(file) {
   }
 }
 
-async function compressProfilePhoto(file) {
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-  if (!file || !allowedTypes.includes(file.type)) throw new Error('Please upload a JPG, PNG or WEBP profile photo.');
-  if (file.size > 12 * 1024 * 1024) throw new Error('Profile photo must be smaller than 12 MB.');
-  const imageUrl = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = imageUrl;
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = () => reject(new Error('The selected profile photo could not be opened.'));
-    });
-    const scale = Math.min(1, 900 / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('Profile photo could not be processed in this browser.');
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.78));
-    if (!blob || blob.size > 300 * 1024) throw new Error('Profile photo is too large. Please choose a smaller image.');
-    return readAsDataUrl(blob);
-  } finally {
-    URL.revokeObjectURL(imageUrl);
-  }
-}
-
 function ThankYou({ detailsOnlyTest }) {
   return (
     <main className="vta-r-shell">
@@ -212,7 +185,6 @@ export default function Registration() {
   const [clock, setClock] = useState(Date.now());
   const [busy, setBusy] = useState(false);
   const [proofProcessing, setProofProcessing] = useState(false);
-  const [photoProcessing, setPhotoProcessing] = useState(false);
   const [error, setError] = useState('');
   const [paymentAmount, setPaymentAmount] = useState('');
   const [selectedState, setSelectedState] = useState('');
@@ -221,8 +193,6 @@ export default function Registration() {
   const [paymentProof, setPaymentProof] = useState('');
   const [proofFileName, setProofFileName] = useState('');
   const [registrationMode, setRegistrationMode] = useState(() => sessionStorage.getItem('vta_registration_mode') || 'payment');
-  const [profilePhoto, setProfilePhoto] = useState('');
-  const [profilePhotoName, setProfilePhotoName] = useState('');
   const formRef = useRef(null);
 
   const remainingBalance = Math.max(0, COURSE_FEE - (Number(paymentAmount) || 0));
@@ -312,25 +282,6 @@ export default function Registration() {
     }
   };
 
-  const handleProfilePhotoChange = async (event) => {
-    const file = event.target.files?.[0];
-    setProfilePhoto('');
-    setProfilePhotoName('');
-    setError('');
-    if (!file) return;
-    setPhotoProcessing(true);
-    try {
-      const compressed = await compressProfilePhoto(file);
-      setProfilePhoto(compressed);
-      setProfilePhotoName(file.name);
-    } catch (err) {
-      setError(err.message || 'Unable to process the profile photo.');
-      event.target.value = '';
-    } finally {
-      setPhotoProcessing(false);
-    }
-  };
-
   const removeProof = () => {
     setPaymentProof('');
     setProofFileName('');
@@ -357,8 +308,6 @@ export default function Registration() {
     setRejectedCount(0);
     setPaymentProof('');
     setProofFileName('');
-    setProfilePhoto('');
-    setProfilePhotoName('');
     setError('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -377,10 +326,6 @@ export default function Registration() {
     }
     if (!paymentProof) {
       setError('Please upload your payment screenshot before submitting.');
-      return;
-    }
-    if (!profilePhoto) {
-      setError('Please upload your clear face / half-portrait profile photo.');
       return;
     }
 
@@ -403,7 +348,6 @@ export default function Registration() {
       paymentMethod,
       paymentAmount: amount,
       paymentProof,
-      profilePhoto,
       privacyConsent: form.get('privacyConsent') === 'on',
     };
 
@@ -474,12 +418,6 @@ export default function Registration() {
           <div className="vta-r-section-heading"><span>01</span><div><h2>Personal Details</h2><p>Enter your contact and personal information.</p></div></div>
           <div className="vta-r-grid">
             <Field label="Full Name"><input name="fullName" autoComplete="name" maxLength="100" required placeholder="Enter your full name" /></Field>
-            <div className="vta-r-profile-upload">
-              <div><strong>Profile Photo <em>*</em></strong><p>Select a clear face photo or half-portrait so the Owner can identify your registration.</p></div>
-              <label className="vta-r-upload-button" htmlFor="vta-profile-photo">{photoProcessing ? 'Processing photo…' : profilePhoto ? 'Change profile photo' : 'Select profile photo'}</label>
-              <input id="vta-profile-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleProfilePhotoChange} />
-              {profilePhoto && <div className="vta-r-profile-preview"><img src={profilePhoto} alt="Profile photo preview" /><span>{profilePhotoName}</span></div>}
-            </div>
             <Field label="Father’s Name"><input name="fatherName" maxLength="100" required placeholder="Enter father’s name" /></Field>
             <Field label="Mobile / WhatsApp Number"><input name="mobile" type="tel" inputMode="tel" autoComplete="tel" maxLength="18" pattern="[+0-9() -]{10,18}" required placeholder="Enter mobile / WhatsApp number" /></Field>
             <Field label="Email Address"><input name="email" type="email" autoComplete="email" maxLength="160" required placeholder="Enter email address" /></Field>
@@ -566,7 +504,7 @@ export default function Registration() {
           </div>}
 
           <div className="vta-r-upload">
-            <div><strong>Upload Payment Screenshot</strong><p>After paying, upload the UPI / bank payment receipt. JPG, PNG or WEBP only.</p></div>
+            <div><strong>Upload Payment Screenshot</strong><p>Upload your original UPI / bank payment screenshot. JPG, PNG or WEBP only. No background removal or editing is needed.</p></div>
             <label className="vta-r-upload-button" htmlFor="vta-payment-proof">{proofProcessing ? 'Processing screenshot…' : paymentProof ? 'Replace screenshot' : 'Choose screenshot'}</label>
             <input id="vta-payment-proof" type="file" accept="image/jpeg,image/png,image/webp" required onChange={handleProofChange} />
             {paymentProof && <div className="vta-r-proof-preview"><img src={paymentProof} alt="Payment screenshot preview" /><div><strong>{proofFileName}</strong><span>Screenshot ready to submit</span><button type="button" onClick={removeProof}>Remove screenshot</button></div></div>}
@@ -578,10 +516,10 @@ export default function Registration() {
           <div className="vta-r-section-heading"><span>06</span><div><h2>Final Submission</h2><p>Please check all information before submitting your registration.</p></div></div>
           <label className="vta-r-check"><input type="checkbox" name="privacyConsent" required /><span>I agree that Vishal Trading Academy may use the information provided above to process this registration and contact me about this course. <em>*</em></span></label>
           {error && <p className="vta-r-error" role="alert">{error}</p>}
-          <button className="vta-r-submit" type="submit" disabled={busy || proofProcessing || photoProcessing || !profilePhoto || !paymentProof || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT)}>
-            {busy ? 'Submitting Registration…' : proofProcessing || photoProcessing ? 'Processing Image…' : 'Submit Registration'} <span>→</span>
+          <button className="vta-r-submit" type="submit" disabled={busy || proofProcessing || !paymentProof || (paymentAmount !== '' && Number(paymentAmount) < MINIMUM_PAYMENT)}>
+            {busy ? 'Submitting Registration…' : proofProcessing ? 'Processing Screenshot…' : 'Submit Registration'} <span>→</span>
           </button>
-          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>'After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.'</small></footer>
+          <footer className="vta-r-footer"><strong>VISHAL TRADING ACADEMY</strong><b>Learn • Trade • Grow</b><a href="https://wa.me/919828259167" target="_blank" rel="noreferrer">WhatsApp Support: 9828259167</a><small>After submission, payment will remain pending until the Owner verifies the bank / UPI transaction.</small></footer>
         </section>
       </form>
     </main>
