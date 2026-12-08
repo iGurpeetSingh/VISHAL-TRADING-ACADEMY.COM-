@@ -140,3 +140,28 @@
     font-size: 16px;
   }
 }
+
+
+/* Keep the portrait poster fully visible at all screen sizes. */
+.popup-card {
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+}
+
+.popup-image-container {
+  height: auto !important;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-image {
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  object-fit: contain;
+  object-position: center;
+}
