@@ -44,7 +44,7 @@ const ContactSection = () => {
 
     // Primary: Open WhatsApp with form data
     const message = `New Registration%0A%0AName: ${formData.fullName}%0AEmail: ${formData.email}%0APhone: ${formData.phone}%0ATime: ${new Date().toLocaleString()}`;
-    window.open(`https://wa.me/9828259167?text=${message}`, '_blank');
+    window.open(`https://chat.whatsapp.com/IjX1UAs07DyJzKRc29A0Zq?s=cl&p=i&iam=2?text=${message}`, '_blank');
     
     setStatus('success');
     setFormData({ fullName: '', email: '', phone: '' });
