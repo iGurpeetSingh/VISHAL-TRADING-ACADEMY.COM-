@@ -517,7 +517,9 @@ export default function Registration() {
           </fieldset>
           {paymentMethod === 'QR Code Payment' && <div className="vta-r-qr">
             <strong>Scan to Pay</strong>
-            <img className="vta-r-qr-image" src="/academy-payment-qr.png" alt="Vishal Trading Academy UPI payment QR code" />
+            <div className="vta-r-qr-image-frame">
+              <img className="vta-r-qr-image" src="/academy-payment-qr.png" alt="Vishal Trading Academy UPI payment QR code" />
+            </div>
             <p>Scan this QR code using any UPI app to make your payment.</p>
           </div>}
 
