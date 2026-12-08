@@ -216,8 +216,6 @@ function OwnerDashboard({ owner, onLogout }) {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [academyQuery, setAcademyQuery] = useState("");
-  const [clearBusy, setClearBusy] = useState(false);
-  const [clearMessage, setClearMessage] = useState("");
 
   const load = async (silent = false) => {
     if (!silent) setBusy(true);
@@ -266,8 +264,9 @@ function OwnerDashboard({ owner, onLogout }) {
           record.id === registrationId
             ? {
                 ...record,
-                paymentVerification: status,
-                paymentStatus: status === "verified" ? "Payment manually verified" : "Payment proof rejected",
+                paymentVerification: result.paymentVerification || status,
+                registrationReviewStatus: result.registrationReviewStatus || (status === "verified" ? "accepted" : "rejected"),
+                paymentStatus: result.paymentStatus || (status === "verified" ? "Payment manually verified" : "Payment proof rejected"),
                 paymentReviewedAt: result.paymentReviewedAt || new Date().toISOString(),
                 paymentRejectedCount: result.paymentRejectedCount || 0,
                 paymentRetryLockedUntil: result.retryLockedUntil || null,
@@ -284,32 +283,6 @@ function OwnerDashboard({ owner, onLogout }) {
   };
 
   const formatDate = (value) => value ? new Date(value).toLocaleString() : "—";
-  const clearOldTestData = async () => {
-    const approved = window.confirm(
-      "This permanently deletes all current non-Owner member accounts, Academy registrations, payment test records and activity logs. The Owner account and login will be preserved. Continue?"
-    );
-    if (!approved) return;
-
-    setClearBusy(true);
-    setClearMessage("");
-    try {
-      const result = await apiRequest("/api/owner/users", {
-        method: "POST",
-        body: JSON.stringify({ action: "clear-test-data", confirm: "CLEAR_TEST_DATA" }),
-      });
-      await load(true);
-      setClearMessage(
-        "Cleared " + result.deletedUsers + " member accounts, " +
-        result.deletedAcademyRegistrations + " Academy records and " +
-        result.deletedPaymentRequests + " payment records. Owner login preserved."
-      );
-    } catch (err) {
-      setClearMessage(err.message || "Old test data could not be cleared.");
-    } finally {
-      setClearBusy(false);
-    }
-  };
-
   const reviewMemberPayment = async (uid, status) => {
     setMemberPaymentAction(uid + ":" + status);
     setMemberPaymentError("");
@@ -507,12 +480,8 @@ function OwnerDashboard({ owner, onLogout }) {
                   <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, email, mobile or UID" className="form-field pl-10 text-xs" />
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"><OwnerIcon name="search" size={16} /></span>
                 </label>
-                <button type="button" onClick={clearOldTestData} disabled={clearBusy} className="min-h-9 rounded-lg border border-rose-400/25 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200 transition hover:bg-rose-400/15 disabled:opacity-50">
-                  {clearBusy ? "Clearing old test data..." : "Clear old test data"}
-                </button>
               </div>
             </div>
-            {clearMessage && <p role="status" className="border-b border-white/[0.07] px-5 py-3 text-[10px] leading-5 text-slate-300 sm:px-6">{clearMessage}</p>}
             {error ? (
               <div role="alert" className="m-5 rounded-xl border border-rose-300/20 bg-rose-300/[0.06] p-4 text-xs text-rose-200">{error}</div>
             ) : busy ? (
