@@ -84,3 +84,7 @@
 .vta-r-review-status strong{color:#ffd28b;font-size:.9rem}
 .vta-r-review-status span{color:#adb9b3;font-size:.78rem;line-height:1.6}
 @media(max-width:640px){.vta-r-fee-summary{grid-template-columns:1fr;gap:11px}.vta-r-fee-summary>div{flex-direction:row;align-items:center;justify-content:space-between}.vta-r-proof-preview img{width:66px;height:80px;flex-basis:66px}}
+
+.vta-r-qr{text-align:center}
+.vta-r-qr-image{display:block;width:min(100%,360px);height:auto;margin:12px auto 14px;border:8px solid #fff;border-radius:10px;background:#fff;image-rendering:auto}
+.vta-r-qr p{color:#9aa8a2;font-size:.78rem;line-height:1.6}

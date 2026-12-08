@@ -294,7 +294,11 @@ export default function Registration() {
             <label><input type="radio" name="paymentMethod" value="UPI Payment" required /> UPI Payment</label>
             <label><input type="radio" name="paymentMethod" value="QR Code Payment" required /> QR Code Payment</label>
           </fieldset>
-          <div className="vta-r-qr"><span aria-hidden="true">▦</span><strong>Payment QR Code</strong><p>ACADEMY PAYMENT QR CODE WILL BE SHOWN HERE</p></div>
+          <div className="vta-r-qr">
+            <strong>Scan to Pay</strong>
+            <img className="vta-r-qr-image" src="/academy-payment-qr.png" alt="Vishal Trading Academy UPI payment QR code" />
+            <p>Scan this QR code using any UPI app to make your payment.</p>
+          </div>
 
           <div className="vta-r-upload">
             <div><strong>Upload Payment Screenshot</strong><p>After paying, upload the UPI / bank payment receipt. JPG, PNG or WEBP only.</p></div>
