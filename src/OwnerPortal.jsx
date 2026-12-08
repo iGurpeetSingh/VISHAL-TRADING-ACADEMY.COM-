@@ -290,7 +290,7 @@ function OwnerDashboard({ owner, onLogout }) {
     try {
       const result = await apiRequest("/api/owner/users", {
         method: "PATCH",
-        body: JSON.stringify({ uid, status }),
+        body: JSON.stringify({ action: "registration-review", uid, status }),
       });
       setData((previous) => ({
         ...previous,
