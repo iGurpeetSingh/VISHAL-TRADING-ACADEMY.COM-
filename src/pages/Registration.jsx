@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Registration.css';
+import { INDIA_DISTRICTS, INDIAN_STATES } from '../data/indiaLocations.js';
 
 const API_URL = 'https://crypto-trading-alpha.vercel.app/api/academy/registrations';
 const STATUS_API_URL = API_URL;
@@ -212,6 +213,8 @@ export default function Registration() {
   const [photoProcessing, setPhotoProcessing] = useState(false);
   const [error, setError] = useState('');
   const [paymentAmount, setPaymentAmount] = useState('');
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedDistrict, setSelectedDistrict] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [paymentProof, setPaymentProof] = useState('');
   const [proofFileName, setProofFileName] = useState('');
@@ -255,7 +258,12 @@ export default function Registration() {
     if (submission || !formRef.current) return;
     try {
       const saved = JSON.parse(sessionStorage.getItem('vta_registration_form_draft') || '{}');
+      const savedState = Object.prototype.hasOwnProperty.call(INDIA_DISTRICTS, saved.state) ? saved.state : '';
+      const savedDistrict = savedState && INDIA_DISTRICTS[savedState].includes(saved.district) ? saved.district : '';
+      setSelectedState(savedState);
+      setSelectedDistrict(savedDistrict);
       for (const [name, value] of Object.entries(saved)) {
+        if (name === 'state' || name === 'district') continue;
         const controls = Array.from(formRef.current.elements).filter((element) => element.name === name);
         if (!controls.length) continue;
         if (controls[0].type === 'radio') controls.forEach((element) => { element.checked = element.value === value; });
@@ -466,8 +474,32 @@ export default function Registration() {
             <Field label="Mobile / WhatsApp Number"><input name="mobile" type="tel" inputMode="tel" autoComplete="tel" maxLength="18" pattern="[+0-9() -]{10,18}" required placeholder="Enter mobile / WhatsApp number" /></Field>
             <Field label="Email Address"><input name="email" type="email" autoComplete="email" maxLength="160" required placeholder="Enter email address" /></Field>
             <Field label="Gender"><select name="gender" defaultValue="" required><option value="" disabled>Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></Field>
-            <Field label="District"><input name="district" maxLength="100" required placeholder="Enter your district" /></Field>
-            <Field label="State"><input name="state" maxLength="100" required placeholder="Enter your state" /></Field>
+            <Field label="State">
+              <select
+                name="state"
+                value={selectedState}
+                onChange={(event) => {
+                  setSelectedState(event.target.value);
+                  setSelectedDistrict('');
+                }}
+                required
+              >
+                <option value="">Select your state</option>
+                {INDIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+              </select>
+            </Field>
+            <Field label="District">
+              <select
+                name="district"
+                value={selectedDistrict}
+                onChange={(event) => setSelectedDistrict(event.target.value)}
+                disabled={!selectedState}
+                required
+              >
+                <option value="">{selectedState ? 'Select your district' : 'First select your state'}</option>
+                {(INDIA_DISTRICTS[selectedState] || []).map((district) => <option key={district} value={district}>{district}</option>)}
+              </select>
+            </Field>
           </div>
         </section>
 
