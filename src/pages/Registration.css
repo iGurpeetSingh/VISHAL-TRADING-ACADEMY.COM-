@@ -88,3 +88,26 @@
 .vta-r-qr{text-align:center}
 .vta-r-qr-image{display:block;width:min(100%,360px);height:auto;margin:12px auto 14px;border:8px solid #fff;border-radius:10px;background:#fff;image-rendering:auto}
 .vta-r-qr p{color:#9aa8a2;font-size:.78rem;line-height:1.6}
+
+/* Registration flow refinements */
+.vta-r-qr{display:flex;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:14px 0 20px;padding:20px 16px;border:1px solid rgba(0,200,150,.25);border-radius:16px;border-style:solid;background:#fff;text-align:center}
+.vta-r-qr strong{margin:0;color:#0b1511;font-size:1rem}
+.vta-r-qr-image{display:block;width:min(100%,340px);height:auto;max-height:none;margin:8px auto;padding:4px;border:0;border-radius:4px;background:#fff;object-fit:contain;image-rendering:pixelated}
+.vta-r-qr p{margin:0;color:#3e4b45;font-size:.8rem;line-height:1.55}
+.vta-r-profile-upload{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:1px dashed rgba(0,200,150,.3);border-radius:13px;background:rgba(0,200,150,.035)}
+.vta-r-profile-upload>div:first-child strong{display:block;color:#e7f4ee;font-size:.88rem}
+.vta-r-profile-upload>div:first-child em{color:#00e6a0;font-style:normal}
+.vta-r-profile-upload>div:first-child p{margin-top:5px;color:#87958f;font-size:.75rem;line-height:1.55}
+.vta-r-profile-upload input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.vta-r-profile-preview{display:flex;align-items:center;gap:10px;min-width:0;color:#9be9cb;font-size:.72rem}
+.vta-r-profile-preview img{width:70px;height:88px;flex:0 0 70px;border:2px solid rgba(0,200,150,.3);border-radius:9px;background:#050908;object-fit:cover;object-position:center top}
+.vta-r-profile-preview span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vta-r-countdown{display:block;margin-top:4px;color:#ffe0a3;font-size:2rem;font-weight:850;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.vta-r-pending-note{margin:12px auto;color:#8c9b95;font-size:.78rem;line-height:1.6}
+.vta-r-pending-icon,.vta-r-reject-icon{display:grid;width:64px;height:64px;place-items:center;margin:0 auto 20px;border-radius:50%;font-size:2rem;font-weight:900}
+.vta-r-pending-icon{border:1px solid rgba(255,190,80,.35);background:rgba(255,190,80,.1);color:#ffd28b}
+.vta-r-reject-icon{border:1px solid rgba(255,100,100,.35);background:rgba(255,70,70,.12);color:#ff8585;font-size:3.2rem}
+.vta-r-rejected-status{border-color:rgba(255,100,100,.3);background:rgba(255,70,70,.06)}
+.vta-r-rejected-status strong{color:#ff9696}
+.vta-r-lock-countdown{display:block;margin-top:7px;color:#ffb0a9;font-size:1.05rem;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.vta-r-profile-upload{grid-column:1/-1}.vta-r-qr-image{width:min(100%,310px)}}

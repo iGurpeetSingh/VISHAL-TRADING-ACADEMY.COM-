@@ -205,6 +205,7 @@ export default function Registration() {
   const [submission, setSubmission] = useState(readSavedSubmission);
   const [reviewStatus, setReviewStatus] = useState(() => sessionStorage.getItem('vta_registration_status') || 'pending_review');
   const [retryLockedSeconds, setRetryLockedSeconds] = useState(0);
+  const [rejectedCount, setRejectedCount] = useState(0);
   const [clock, setClock] = useState(Date.now());
   const [busy, setBusy] = useState(false);
   const [proofProcessing, setProofProcessing] = useState(false);
@@ -240,6 +241,7 @@ export default function Registration() {
         setReviewStatus(status);
         sessionStorage.setItem('vta_registration_status', status);
         setRetryLockedSeconds(Number(result.retryLockedSeconds || 0));
+        setRejectedCount(Number(result.paymentRejectedCount || 0));
       } catch {
         // Keep showing the last known status when the network is temporarily unavailable.
       }
@@ -331,6 +333,7 @@ export default function Registration() {
     setSubmission(null);
     setReviewStatus('pending_review');
     setRetryLockedSeconds(0);
+    setRejectedCount(0);
     setPaymentProof('');
     setProofFileName('');
     setProfilePhoto('');
@@ -427,7 +430,7 @@ export default function Registration() {
 
   if (submission && reviewStatus === 'verified') return <ThankYou />;
   if (submission && reviewStatus === 'rejected') {
-    return <RejectedPayment rejectedCount={retryLockedSeconds > 0 ? 10 : Number(sessionStorage.getItem('vta_payment_rejected_count') || 1)} retryLockedSeconds={retryLockedSeconds} onRetry={retryRegistration} />;
+    return <RejectedPayment rejectedCount={rejectedCount} retryLockedSeconds={retryLockedSeconds} onRetry={retryRegistration} />;
   }
   if (submission) return <PendingPayment remainingSeconds={reviewSeconds} />;
 
@@ -450,7 +453,7 @@ export default function Registration() {
             <div className="vta-r-profile-upload">
               <div><strong>Profile Photo <em>*</em></strong><p>Select a clear face photo or half-portrait so the Owner can identify your registration.</p></div>
               <label className="vta-r-upload-button" htmlFor="vta-profile-photo">{photoProcessing ? 'Processing photo…' : profilePhoto ? 'Change profile photo' : 'Select profile photo'}</label>
-              <input id="vta-profile-photo" type="file" accept="image/jpeg,image/png,image/webp" required onChange={handleProfilePhotoChange} />
+              <input id="vta-profile-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleProfilePhotoChange} />
               {profilePhoto && <div className="vta-r-profile-preview"><img src={profilePhoto} alt="Profile photo preview" /><span>{profilePhotoName}</span></div>}
             </div>
             <Field label="Father’s Name"><input name="fatherName" maxLength="100" required placeholder="Enter father’s name" /></Field>
