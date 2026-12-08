@@ -1,14 +1,6 @@
 import { useState, useEffect } from 'react'
 import './WelcomePopup.css'
-import posterPart1 from '../assets/academy-poster-part-1.txt?raw'
-import posterPart2 from '../assets/academy-poster-part-2.txt?raw'
-import posterPart3 from '../assets/academy-poster-part-3.txt?raw'
-import posterPart3b from '../assets/academy-poster-part-3b.txt?raw'
-import posterPart4 from '../assets/academy-poster-part-4.txt?raw'
-import posterPart5 from '../assets/academy-poster-part-5.txt?raw'
-import posterPart6 from '../assets/academy-poster-part-6.txt?raw'
-
-const PopupImage = `data:image/webp;base64,${posterPart1}${posterPart2}${posterPart3}${posterPart3b}${posterPart4}${posterPart5}${posterPart6}` 
+import PopupImage from '../assets/academy-popup-poster.webp'
 
 const encodeSvg = (svg) => {
   return encodeURIComponent(svg)
