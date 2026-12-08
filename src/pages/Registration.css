@@ -164,3 +164,37 @@
   .vta-r-qr{padding:16px 12px;gap:10px}
   .vta-r-qr > .vta-r-qr-image{width:min(100%, 380px)}
 }
+
+
+/* Final QR sizing override: use the source image's intrinsic dimensions, never force a frame ratio */
+.vta-r-qr-image-frame{
+  display:block;
+  flex:0 0 auto;
+  width:min(100%, 440px);
+  max-width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  margin:8px auto;
+  overflow:visible;
+  line-height:0;
+}
+.vta-r-qr-image-frame > .vta-r-qr-image{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  aspect-ratio:auto !important;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  object-fit:fill;
+  object-position:center;
+  image-rendering:auto;
+}
+@media(max-width:640px){
+  .vta-r-qr-image-frame{width:min(100%, 380px)}
+}
