@@ -111,3 +111,56 @@
 .vta-r-rejected-status strong{color:#ff9696}
 .vta-r-lock-countdown{display:block;margin-top:7px;color:#ffb0a9;font-size:1.05rem;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.vta-r-profile-upload{grid-column:1/-1}.vta-r-qr-image{width:min(100%,380px)}}
+
+
+/* QR layout: preserve the original image ratio and prevent flex/grid height compression */
+.vta-r-qr{
+  box-sizing:border-box;
+  display:flex;
+  width:100%;
+  min-height:unset;
+  height:auto;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  overflow:visible;
+  padding:20px 16px;
+}
+.vta-r-qr > strong{
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  margin:0;
+  text-align:center;
+}
+.vta-r-qr > .vta-r-qr-image{
+  display:block;
+  box-sizing:border-box;
+  flex:0 0 auto;
+  width:min(100%, 440px);
+  max-width:100%;
+  height:auto !important;
+  max-height:none !important;
+  aspect-ratio:688 / 698;
+  margin:8px auto;
+  padding:0;
+  border:0;
+  border-radius:0;
+  object-fit:contain;
+  object-position:center;
+  image-rendering:auto;
+}
+.vta-r-qr > p{
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  margin:0;
+  text-align:center;
+  line-height:1.55;
+  letter-spacing:normal;
+}
+@media(max-width:640px){
+  .vta-r-qr{padding:16px 12px;gap:10px}
+  .vta-r-qr > .vta-r-qr-image{width:min(100%, 380px)}
+}
