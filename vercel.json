@@ -1,14 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/owner",
-      "destination": "/"
-    },
-    {
-      "source": "/owner/(.*)",
-      "destination": "/"
-    },
-    {
       "source": "/api/academy/registrations",
       "destination": "https://crypto-trading-alpha.vercel.app/api/academy/registrations"
     },
@@ -41,28 +33,8 @@
       "destination": "https://crypto-trading-alpha.vercel.app/api/owner/academy-payment-review"
     },
     {
-      "source": "/register",
-      "destination": "/"
-    },
-    {
-      "source": "/register/",
-      "destination": "/"
-    },
-    {
-      "source": "/about",
-      "destination": "/"
-    },
-    {
-      "source": "/about/",
-      "destination": "/"
-    },
-    {
-      "source": "/contact",
-      "destination": "/"
-    },
-    {
-      "source": "/contact/",
-      "destination": "/"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
